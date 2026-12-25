@@ -12,7 +12,10 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE) if HERE not in sys.path else None
+import localrab_config as C  # LocalRAB: settings from localrab.toml
 FILE = os.environ.get("LOCALRAB_THEME", os.path.join(HERE, "theme.py"))
+OUT = os.path.join(C.OUT)
 PROBLEMS = []
 
 LIGHT = dict(ACCENT="#1d3b6e", HEADER_TEXT="#ffffff", BACKGROUND="#f4f6f9", CARD="#ffffff", TEXT="#1d2430", MUTED="#666666",
@@ -22,6 +25,7 @@ DARK = dict(ACCENT="#16305c", HEADER_TEXT="#ffffff", BACKGROUND="#0f141b", CARD=
             HEADING="#9cc3ff", LINK="#8ab8ff", BORDER="#303a47",
             MAP_FRAME="#1a212b", MAP_FRAME_TEXT="#e6ebf2", MAP_AREA="#eef2f6", MAP_COUNTIES="#9aa3ad", MAP_STATES="#30343a")
 TEXTS = ("SITE_NAME", "TAGLINE", "LOGO", "MAP_BRAND", "FONT", "MAP_FONT", "EXTRA_CSS")
+HOME = C.HOME                            # drawn bold on the preview maps
 LOGO_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml",
               ".webp": "image/webp"}
 
@@ -232,22 +236,21 @@ def check_contrast():
 def preview():
     import numpy as np
     sys.path.insert(0, HERE)
-    import localrab_config as C
     import maps
     import combo, jet, loops  # noqa: F401,E401   (importing them registers their color scales)
-    out = os.path.join(C.OUT, "theme-preview")
+    out = os.path.join(OUT, "theme-preview")
     os.makedirs(out, exist_ok=True)
-    b = C.BOX
-    lat, lon = np.meshgrid(np.linspace(b["bottom"], b["top"], 120), np.linspace(b["left"], b["right"], 140), indexing="ij")
+    bottom, top, left, right = loops.BOX
+    lat, lon = np.meshgrid(np.linspace(bottom, top, 120), np.linspace(left, right, 140), indexing="ij")
     y, x = np.meshgrid(np.linspace(0, 1, 120), np.linspace(0, 1, 140), indexing="ij")
     hill = np.exp(-(((x - 0.55) / 0.28) ** 2 + ((y - 0.5) / 0.3) ** 2))
     figs = []
-    for key, name, cn, top, unit in (("rain", "Rain total", maps.QPF, 3.2, "inches"), ("gust", "Wind gusts", loops.GUST, 85, "mph"),
+    for key, name, cn, most, unit in (("rain", "Rain total", maps.QPF, 3.2, "inches"), ("gust", "Wind gusts", loops.GUST, 85, "mph"),
                                      ("snow", "Snow total", maps.SNOW, 12, "inches")):
         fig, ax = maps.fig_map(f"SAMPLE: {name} (made-up data)", "Made-up numbers to show your theme. This is not a forecast.")
-        z = hill * top
+        z = hill * most
         m = ax.pcolormesh(lon, lat, np.where(z >= cn[1].boundaries[0], z, np.nan), cmap=cn[0], norm=cn[1], shading="auto", zorder=1)
-        maps.basemap(ax, lat, lon, C.POINTS, C.HOME)
+        maps.basemap(ax, lat, lon, combo.POINTS, HOME)
         cb = fig.colorbar(m, ax=ax, fraction=0.035, pad=0.02)
         cb.set_label(unit, fontsize=8)
         cb.ax.tick_params(labelsize=7)
@@ -258,7 +261,7 @@ def preview():
     strips = "".join(f'<tr><td><code>{n}</code>{" (yours)" if n in T["SCALES"] else ""}</td><td style="text-align:left">{WHAT.get(n, "")}</td><td style="white-space:nowrap">' +
                      "".join(f'<span title="{c}" style="display:inline-block;width:26px;height:16px;background:{c}"></span>' for c in cs) +
                      "</td></tr>" for n, cs in sorted(SCALE_USED.items()))
-    head = header("LocalRAB · " + C.NAME_HTML)
+    head = header(maps.HEADING)
     bad = "".join(f"<li>{_html.escape(p)}</li>" for p in PROBLEMS)
     page = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>Theme preview</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">

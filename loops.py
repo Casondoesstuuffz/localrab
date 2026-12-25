@@ -52,10 +52,10 @@ from scipy.io import netcdf_file
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE) if HERE not in sys.path else None
 import localrab_config as C  # LocalRAB: settings from localrab.toml
-import theme_apply as theme  # the look: theme.py
 CODE = HERE                        # where geo/ lives (replay.py repoints HERE at its replay folder)
 sys.path.insert(0, HERE)
 import maps  # noqa: E402
+import theme_apply as theme  # noqa: E402  (the look: theme.py)
 from maps import QPF, SNOW, basemap, cmap_levels, cst  # noqa: E402
 from combo import POINTS, save_gif  # noqa: E402
 

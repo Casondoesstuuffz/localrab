@@ -13,11 +13,12 @@ from matplotlib.ticker import FuncFormatter
 
 import guidance
 
+import theme_apply as theme  # the look: theme.py
+
 import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE) if HERE not in sys.path else None
 import localrab_config as C  # LocalRAB: settings from localrab.toml
-import theme_apply as theme  # the look: theme.py
 theme.apply_maps()
 _GEO = {}
 
@@ -316,6 +317,7 @@ def draw_all(odir, lat, lon, prod, frames, timeline, mrms, asos, points, home, i
     return files
 
 
+HEADING = "LocalRAB · " + C.NAME_HTML
 PAGE_CSS = """body{font:14px -apple-system,system-ui,sans-serif;margin:0;background:#f4f6f9;color:#1d2430}
 header{background:#1d3b6e;color:#fff;padding:14px 22px}h1{font-size:20px;margin:0}header p{margin:4px 0 0;opacity:.85}
 main{padding:18px 22px;max-width:1500px;margin:auto}section{background:#fff;border-radius:10px;padding:16px;margin-bottom:18px;box-shadow:0 1px 3px #0001}
@@ -341,7 +343,7 @@ def write_index(odir, s):
     html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>{theme.title('LocalRAB')} {s['run']}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>{PAGE_CSS}</style>{theme.css()}</head><body>
-<header>{theme.header('LocalRAB · ' + C.NAME_HTML)}
+<header>{theme.header(HEADING)}
 <p>{cycle_head(s)}Run {iso_both(s['run'])} · generated {iso_both(s['generated'])} · members: {', '.join(s['members'])}</p></header><main>
 {guidance_section(s)}
 <section id="radar"><h2>Simulated radar colored by precipitation type</h2>

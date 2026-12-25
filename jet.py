@@ -20,11 +20,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import maps
+import theme_apply as theme  # the look: theme.py
 from maps import cmap_levels, cst
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import localrab_config as C  # LocalRAB: settings from localrab.toml
-import theme_apply as theme  # the look: theme.py
 
 NOMADS = "https://nomads.ncep.noaa.gov"
 REGION = dict(toplat=55, bottomlat=20, leftlon=-130, rightlon=-60)

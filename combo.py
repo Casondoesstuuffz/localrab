@@ -20,9 +20,9 @@ from scipy.io import netcdf_file
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE) if HERE not in sys.path else None
 import localrab_config as C  # LocalRAB: settings from localrab.toml
-import theme_apply as theme  # the look: theme.py
 sys.path.insert(0, HERE)
 import maps  # noqa: E402
+import theme_apply as theme  # noqa: E402  (the look: theme.py)
 from maps import RADAR, cmap_levels, basemap, cst  # noqa: E402
 
 POINTS = dict(C.POINTS)

@@ -57,10 +57,10 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE) if HERE not in sys.path else None
 import localrab_config as C  # LocalRAB: settings from localrab.toml
-import theme_apply as theme  # the look: theme.py
 sys.path.insert(0, HERE)
 import fcstlog  # noqa: E402
 import guidance  # noqa: E402
+import theme_apply as theme  # noqa: E402  (the look: theme.py)
 
 TYPES = guidance.TYPES
 LEADS = [(1, 6), (7, 12), (13, 18), (19, 24), (25, 36), (37, 99)]
