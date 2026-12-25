@@ -57,6 +57,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE) if HERE not in sys.path else None
 import localrab_config as C  # LocalRAB: settings from localrab.toml
+import theme_apply as theme  # the look: theme.py
 sys.path.insert(0, HERE)
 import fcstlog  # noqa: E402
 import guidance  # noqa: E402
@@ -412,8 +413,8 @@ def page(path, S, pairs, logs, now, chart, extra=""):
 header{{background:#1d3b6e;color:#fff;padding:14px 22px}}h1{{font-size:20px;margin:0}}main{{padding:18px 22px;max-width:1500px;margin:auto}}
 section{{background:#fff;border-radius:10px;padding:16px;margin-bottom:18px;box-shadow:0 1px 3px #0001;overflow-x:auto}}
 table{{border-collapse:collapse;font-size:12.5px}}td,th{{padding:4px 8px;border-bottom:1px solid #e3e7ee;text-align:right;white-space:nowrap}}
-td:first-child,th:first-child{{text-align:left}}tr.tot td{{font-weight:600;background:#f0f4fa}}.note{{font-size:11.5px;color:#666;font-weight:normal}}</style></head><body>
-<header><h1>LocalRAB verification · running summary</h1><p>Updated {now:%Y-%m-%d} {guidance.both(now.replace(second=0, microsecond=0))} · {len(pairs)} town-hours from {len(logs)} forecast logs · valid {first} → {last}</p></header><main>
+td:first-child,th:first-child{{text-align:left}}tr.tot td{{font-weight:600;background:#f0f4fa}}.note{{font-size:11.5px;color:#666;font-weight:normal}}</style>{theme.css()}</head><body>
+<header>{theme.header('LocalRAB verification · running summary')}<p>Updated {now:%Y-%m-%d} {guidance.both(now.replace(second=0, microsecond=0))} · {len(pairs)} town-hours from {len(logs)} forecast logs · valid {first} → {last}</p></header><main>
 <section><h2>Scores by stream, version and lead time</h2>
 <table><tr><th>Stream</th><th>Version</th><th>Lead</th><th>Pairs</th><th>T raw MAE / bias °F</th><th>LocalRAB-T MAE / bias °F</th><th>PoP Brier</th>
 <th>Type hours</th><th>Type Brier / log loss</th><th>Type acc.</th><th>Rain POD/FAR</th><th>Snow POD/FAR</th><th>Sleet POD/FAR</th><th>FZRA POD/FAR</th><th>Low/mid sky MAE / bias %</th></tr>
@@ -436,6 +437,7 @@ def chart(path, S):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     labs = [f"f{a:02d}-f{b:02d}" if b < 99 else f"f{a:02d}+" for a, b in LEADS]
+    theme.apply_maps()
     fig, ax = plt.subplots(figsize=(7.5, 3.4))
     drew = False
     for (st, ver), sty in {k[:2]: None for k in S}.items():

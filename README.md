@@ -141,7 +141,7 @@ Each tip has what to know first and a ready-to-paste prompt for an AI agent, in 
 |---|---|
 | [Discord alerts](docs/CUSTOMIZE.md#discord-alerts) | post the loops worth a look to a channel after each run |
 | [OpenClaw support](docs/CUSTOMIZE.md#openclaw-support) | ask your own assistant "is anything worth a look?" |
-| [Your own website and theme](docs/CUSTOMIZE.md#your-own-website-and-theme) | show the maps with your own branding, with credit |
+| [Your own website and theme](docs/CUSTOMIZE.md#your-own-website-and-theme) | your name, logo, colors or a dark style, all in [`theme.py`](theme.py) |
 | [Phone and smart-home alerts](docs/CUSTOMIZE.md#phone-and-smart-home-alerts) | notifications with ntfy, loops on a Home Assistant dashboard |
 | [Change what counts as "worth a look"](docs/CUSTOMIZE.md#change-what-counts-as-worth-a-look) | the levels were chosen for North Texas; set your own |
 | [Add a new loop or map](docs/CUSTOMIZE.md#add-a-new-loop-or-map) | draw something LocalRAB doesn't show yet |
@@ -154,7 +154,8 @@ None of these add-ons ship with LocalRAB; the prompts are starting points.
 ## Using the outputs on your website
 
 You can put LocalRAB's outputs (maps, loops, bulletins and data files) on your own website, with your own branding, colors
-and theme.
+and theme. The site name, logo, colors and a dark style are settings in one file, [`theme.py`](theme.py): see
+[Your own website and theme](docs/CUSTOMIZE.md#your-own-website-and-theme).
 
 **You must credit @CasonWX, with a link to this repository, somewhere on the page that shows them.** For example:
 
@@ -169,7 +170,7 @@ and theme.
   optional power lines. The wording is in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 - Please also say on the page that it is experimental and not an official forecast.
 
-[`docs/CUSTOMIZE.md`](docs/CUSTOMIZE.md) has [a prompt for building a themed page](docs/CUSTOMIZE.md#your-own-website-and-theme).
+[`docs/CUSTOMIZE.md`](docs/CUSTOMIZE.md) also has a prompt for building your own page from the outputs.
 
 ## Running it on a schedule
 
@@ -201,7 +202,9 @@ start. Logs: `output/run.log`, `verify.log`, `housekeep.log`.
 
 | Path | What |
 |---|---|
-| [`localrab.toml`](localrab.toml) | all settings |
+| [`localrab.toml`](localrab.toml) | all settings except the look |
+| [`theme.py`](theme.py) | the look of the page, maps and loops: name, logo, colors, fonts |
+| [`theme_apply.py`](theme_apply.py) | applies [`theme.py`](theme.py); run it to check your theme and see a preview |
 | [`localrab_config.py`](localrab_config.py) | reads [`localrab.toml`](localrab.toml) for every module; [`python localrab_config.py`](localrab_config.py) checks it |
 | [`localrab.sh`](localrab.sh) | one full run: [`run.py`](run.py), [`combo.py`](combo.py), [`loops.py`](loops.py), [`verify.py`](verify.py), [`housekeep.py`](housekeep.py) |
 | [`run.py`](run.py), [`sources.py`](sources.py) | finds the newest model runs, downloads the box, builds the ensemble, makes the maps and page |

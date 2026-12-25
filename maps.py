@@ -17,6 +17,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE) if HERE not in sys.path else None
 import localrab_config as C  # LocalRAB: settings from localrab.toml
+import theme_apply as theme  # the look: theme.py
+theme.apply_maps()
 _GEO = {}
 
 
@@ -37,17 +39,17 @@ def rings(feat):
 def basemap(ax, lat, lon, points, home):
     for f in geo("counties")["features"]:
         for r in rings(f):
-            ax.plot(r[:, 0], r[:, 1], color="#9aa3ad", lw=0.25, zorder=3)
+            ax.plot(r[:, 0], r[:, 1], color=theme.MAP_COUNTIES, lw=0.25, zorder=3)
     for f in geo("states")["features"]:
         for r in rings(f):
-            ax.plot(r[:, 0], r[:, 1], color="#30343a", lw=1.0, zorder=4)
+            ax.plot(r[:, 0], r[:, 1], color=theme.MAP_STATES, lw=1.0, zorder=4)
     for n, (la, lo) in points.items():
         if not (lat.min() < la < lat.max() and lon.min() < lo < lon.max()):
             continue
         big = n == home
         ax.plot(lo, la, "o", ms=4.5 if big else 2.5, color="k", zorder=6)
         ax.text(lo + 0.04, la + 0.03, n, fontsize=8 if big else 6.5, weight="bold" if big else "normal", zorder=6,
-                bbox=dict(fc="white", ec="none", alpha=0.6, pad=0.6))
+                color=theme.MAP_INK, bbox=dict(fc="white", ec="none", alpha=0.6, pad=0.6))
     ax.set_xlim(lon.min(), lon.max()); ax.set_ylim(lat.min(), lat.max())
     ax.set_aspect(1 / np.cos(np.radians(lat.mean())))
     ax.tick_params(labelsize=6)
@@ -61,7 +63,8 @@ def fig_map(title, sub):
     lines = wrap_to_axes(fig, ax, sub, 7.5)
     ax.localrab_pad = 16 + 9.5 * (len(lines) - 1)
     ax.set_title(title, fontsize=11, loc="left", weight="bold", pad=ax.localrab_pad)
-    ax.text(0, 1.012, "\n".join(lines), fontsize=7.5, color="#555", transform=ax.transAxes, va="bottom", linespacing=1.15)
+    ax.text(0, 1.012, "\n".join(lines), fontsize=7.5, color=theme.MAP_SUBTITLE, transform=ax.transAxes, va="bottom", linespacing=1.15)
+    theme.brand(ax)
     return fig, ax
 
 
@@ -148,6 +151,7 @@ def save(fig, odir, name):
 
 # ------------------------------------------------------------------ color maps
 def cmap_levels(levels, colors, name):
+    colors = theme.scale(name, colors)
     cm = ListedColormap(colors, name=name)
     cm.set_under((1, 1, 1, 0)); cm.set_over(colors[-1])
     return cm, BoundaryNorm(levels, cm.N)
@@ -161,7 +165,7 @@ ICE = cmap_levels([0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0],
                   ["#f8bbd0", "#f06292", "#e91e63", "#ad1457", "#6a1b9a", "#311b92"], "ice")
 PROB = cmap_levels([5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 101],
                    ["#e3f2fd", "#bbdefb", "#90caf9", "#64b5f6", "#42a5f5", "#1e88e5", "#1565c0", "#0d47a1", "#283593", "#1a237e"], "prob")
-TEMP = LinearSegmentedColormap.from_list("t", ["#4a148c", "#1565c0", "#4fc3f7", "#e0f7fa", "#fff59d", "#ff9800", "#b71c1c"])
+TEMP = LinearSegmentedColormap.from_list("t", theme.scale("temperature", ["#4a148c", "#1565c0", "#4fc3f7", "#e0f7fa", "#fff59d", "#ff9800", "#b71c1c"]))
 
 RADAR = {  # display class -> colors light..dark by dBZ
     "rain": ["#a5d6a7", "#66bb6a", "#2e7d32", "#fdd835", "#fb8c00", "#d32f2f"],
@@ -169,6 +173,7 @@ RADAR = {  # display class -> colors light..dark by dBZ
     "snow": ["#bbdefb", "#64b5f6", "#1e88e5", "#1565c0", "#0d47a1", "#0d47a1"],
     "sleet": ["#ffe0b2", "#ffb74d", "#fb8c00", "#e65100", "#bf360c", "#bf360c"],
     "fzra": ["#f8bbd0", "#f06292", "#e91e63", "#c2185b", "#880e4f", "#880e4f"]}
+RADAR = {k: theme.scale("radar_" + k, v) for k, v in RADAR.items()}
 DBZ = [15, 20, 30, 40, 50, 60, 80]
 
 
@@ -311,6 +316,15 @@ def draw_all(odir, lat, lon, prod, frames, timeline, mrms, asos, points, home, i
     return files
 
 
+PAGE_CSS = """body{font:14px -apple-system,system-ui,sans-serif;margin:0;background:#f4f6f9;color:#1d2430}
+header{background:#1d3b6e;color:#fff;padding:14px 22px}h1{font-size:20px;margin:0}header p{margin:4px 0 0;opacity:.85}
+main{padding:18px 22px;max-width:1500px;margin:auto}section{background:#fff;border-radius:10px;padding:16px;margin-bottom:18px;box-shadow:0 1px 3px #0001}
+h2{font-size:16px;margin:0 0 10px;color:#1d3b6e}table{border-collapse:collapse;font-size:13px}td,th{padding:4px 10px;border-bottom:1px solid #e3e7ee;text-align:right}
+td:first-child,th:first-child{text-align:left}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:16px}
+figure{margin:0}figure img{width:100%;border:1px solid #e3e7ee;border-radius:6px}figcaption{font-size:12px;color:#555}
+#radar img{max-width:900px;width:100%}input[type=range]{width:100%;max-width:900px}.note{font-size:12px;color:#666}"""
+
+
 def write_index(odir, s):
     f = s["files"]
     pts = s["points"]
@@ -324,16 +338,10 @@ def write_index(odir, s):
             ("qpf", "Total precipitation"), ("tmin", "Lowest temperature"), ("wcmin", "Lowest wind chill"),
             ("observed", "Observed now")]
     gallery = "".join(f'<figure><img src="{f[k]}" loading="lazy"><figcaption>{t}</figcaption></figure>' for k, t in maps if k in f)
-    html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>LocalRAB {s['run']}</title>
+    html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>{theme.title('LocalRAB')} {s['run']}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>body{{font:14px -apple-system,system-ui,sans-serif;margin:0;background:#f4f6f9;color:#1d2430}}
-header{{background:#1d3b6e;color:#fff;padding:14px 22px}}h1{{font-size:20px;margin:0}}header p{{margin:4px 0 0;opacity:.85}}
-main{{padding:18px 22px;max-width:1500px;margin:auto}}section{{background:#fff;border-radius:10px;padding:16px;margin-bottom:18px;box-shadow:0 1px 3px #0001}}
-h2{{font-size:16px;margin:0 0 10px;color:#1d3b6e}}table{{border-collapse:collapse;font-size:13px}}td,th{{padding:4px 10px;border-bottom:1px solid #e3e7ee;text-align:right}}
-td:first-child,th:first-child{{text-align:left}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:16px}}
-figure{{margin:0}}figure img{{width:100%;border:1px solid #e3e7ee;border-radius:6px}}figcaption{{font-size:12px;color:#555}}
-#radar img{{max-width:900px;width:100%}}input[type=range]{{width:100%;max-width:900px}}.note{{font-size:12px;color:#666}}</style></head><body>
-<header><h1>LocalRAB · {C.NAME_HTML}</h1>
+<style>{PAGE_CSS}</style>{theme.css()}</head><body>
+<header>{theme.header('LocalRAB · ' + C.NAME_HTML)}
 <p>{cycle_head(s)}Run {iso_both(s['run'])} · generated {iso_both(s['generated'])} · members: {', '.join(s['members'])}</p></header><main>
 {guidance_section(s)}
 <section id="radar"><h2>Simulated radar colored by precipitation type</h2>
@@ -396,7 +404,7 @@ Text bulletins: <a href="{files.get('bulletins', '')}">all towns</a> (click a to
 
 
 # ------------------------------------------------------------------ cloud cover (targets/cloud.py)
-CLOUD = LinearSegmentedColormap.from_list("cloud", ["#2f7fc1", "#7fb3e0", "#c9d6e2", "#a3a8ae", "#6b7075", "#43474b"])
+CLOUD = LinearSegmentedColormap.from_list("cloud", theme.scale("cloud", ["#2f7fc1", "#7fb3e0", "#c9d6e2", "#a3a8ae", "#6b7075", "#43474b"]))
 
 
 def draw_cloud(odir, lat, lon, hourly, prod, tl, points, home, info, sun):

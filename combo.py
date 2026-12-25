@@ -20,13 +20,14 @@ from scipy.io import netcdf_file
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE) if HERE not in sys.path else None
 import localrab_config as C  # LocalRAB: settings from localrab.toml
+import theme_apply as theme  # the look: theme.py
 sys.path.insert(0, HERE)
 import maps  # noqa: E402
 from maps import RADAR, cmap_levels, basemap, cst  # noqa: E402
 
 POINTS = dict(C.POINTS)
 SWATCH = [c for cols in RADAR.values() for c in cols] + ["#000000", "#ffffff", "#555555"]
-SKY = LinearSegmentedColormap.from_list("sky", ["#f7f9fb", "#e6eaee", "#d0d6dc", "#b9c0c7"])   # light: precip colors stand out
+SKY = LinearSegmentedColormap.from_list("sky", theme.scale("sky", ["#f7f9fb", "#e6eaee", "#d0d6dc", "#b9c0c7"]))   # light: precip colors stand out
 RATE = [0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 100]          # mm/h (0.004-4 in/h), ensemble-mean 1-h precip -> color shade (internal; NetCDF is metric)
 REPORT_STYLE = {  # report type -> (marker, color, short label)
     "rain": ("o", "#2e7d32", "RA"), "drizzle": ("o", "#81c784", "DZ"), "mist": ("s", "#90a4ae", "BR"),
@@ -118,7 +119,7 @@ def save_gif(frames, dst, swatch, first=1200, step=500, last=1500):
     """PNG frames (bytes) -> looping GIF with one shared palette that always keeps the legend colors."""
     from PIL import Image
     ims = [Image.open(io.BytesIO(b)).convert("RGB") for b in frames]
-    SWATCH = swatch
+    SWATCH = list(swatch) + theme.GIF_COLORS
     # one shared palette from a sample of frames plus every legend color, so colors never shift or get lost
     sw = Image.new("RGB", (len(SWATCH) * 4, 4))
     for i, c in enumerate(SWATCH):

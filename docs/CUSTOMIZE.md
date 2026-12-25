@@ -86,9 +86,39 @@ You can show the maps, loops and bulletins on your own site with your own name, 
 with a link to the LocalRAB repository somewhere on the page**; see
 [Using the outputs on your website](../README.md#using-the-outputs-on-your-website).
 
-Build your page from the files in `output/latest/`: `loops.json` lists the loops and which are worth a look, and
-`summary.json` has the numbers for each town. Don't edit `output/latest/index.html`, because every run replaces it. To change
-the colors inside the maps themselves, edit [`maps.py`](../maps.py) and [`loops.py`](../loops.py).
+### The quick way: theme.py
+
+[`theme.py`](../theme.py) sets the look of LocalRAB's own page, maps and loops, so you don't have to touch any other code:
+
+```python
+STYLE = "dark"                             # or "light"
+SITE_NAME = "Tulsa Storm Watch"
+LOGO = "logo.png"                          # a picture in the localrab folder
+ACCENT = "#7a1f3d"                         # the bar at the top of the page
+MAP_BRAND = "tulsastormwatch.example"      # in the corner of every map and loop
+```
+
+Then check it and see a preview:
+
+```bash
+.venv/bin/python theme_apply.py
+```
+
+It lists any mistakes, warns about colors that are hard to read, and prints where the preview page is. The preview uses
+made-up data and shows the name and colors of every color scale you can change. Your next forecast uses the theme; maps
+already made keep their old look.
+
+- [`theme.py`](../theme.py) also has settings for page colors, fonts, map borders and extra CSS, each with a comment.
+- A mistake in [`theme.py`](../theme.py) never stops a forecast. The bad setting is ignored.
+- With color scales, keep low and high values easy to tell apart, also for people who are color-blind.
+- The method page ([`docs/index.html`](index.html)) keeps its own look.
+- The credit at the bottom of the page stays, whatever the theme. Please leave it there.
+
+### Your own page
+
+For a completely different layout, build a page from the files in `output/latest/`: `loops.json` lists the loops and which are
+worth a look, and `summary.json` has the numbers for each town. Don't edit `output/latest/index.html`, because every run
+replaces it. Use [`theme.py`](../theme.py) to make the maps match your site.
 
 ```text
 Build a web page that shows my newest LocalRAB forecast.
@@ -98,7 +128,7 @@ Build a web page that shows my newest LocalRAB forecast.
 - Show: [loops worth a look first, then the town forecasts]
 - It will be hosted: [on my existing website, uploaded after each run]
 
-Read README.md, THIRD_PARTY.md and loops.json first. Keep the page separate from LocalRAB's own files and don't edit
+Read README.md, THIRD_PARTY.md, theme.py and loops.json first. Set the colors of the maps in theme.py. Keep the page separate from LocalRAB's own files and don't edit
 anything inside output/. Show the time of the forecast, and say so clearly if it is more than 8 hours old.
 The page must show a visible credit to @CasonWX with a working link to https://github.com/Casondoesstuuffz/localrab,
 the data credits from THIRD_PARTY.md, and a note that this is experimental and not an official forecast.
@@ -221,7 +251,7 @@ LocalRAB isn't working: [the last run made no maps]. Read README.md, especially 
 ```text
 Update this LocalRAB folder to the newest version from https://github.com/Casondoesstuuffz/localrab.
 
-- Commit or back up my changes first, above all localrab.toml and any add-ons.
+- Commit or back up my changes first, above all localrab.toml, theme.py and any add-ons.
 - Show me what changed and anything that clashes with my changes. Wait for my OK before you merge.
 - Keep my settings. Run ./setup.sh again, then ./localrab.sh --hours 3, and check the logs.
 - Tell me how to go back if something breaks.

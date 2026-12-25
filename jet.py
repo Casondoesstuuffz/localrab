@@ -24,12 +24,13 @@ from maps import cmap_levels, cst
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import localrab_config as C  # LocalRAB: settings from localrab.toml
+import theme_apply as theme  # the look: theme.py
 
 NOMADS = "https://nomads.ncep.noaa.gov"
 REGION = dict(toplat=55, bottomlat=20, leftlon=-130, rightlon=-60)
 MPH = 2.23694
 JET_LEV = [70, 90, 110, 130, 150, 170, 190, 250]
-JET_COL = ["#b3e5fc", "#4fc3f7", "#0288d1", "#7cb342", "#fdd835", "#fb8c00", "#d81b60"]
+JET_COL = theme.scale("jet", ["#b3e5fc", "#4fc3f7", "#0288d1", "#7cb342", "#fdd835", "#fb8c00", "#d81b60"])
 JET = cmap_levels(JET_LEV, JET_COL, "jet")
 
 
@@ -93,7 +94,7 @@ def jet_loop(odir, times, fhr, label, cache, box, save_gif):
                                "lines = flow; black box = LocalRAB area")
     for feat in maps.geo("us_states")["features"]:
         for r in maps.rings(feat):
-            ax.plot(r[:, 0], r[:, 1], color="#30343a", lw=0.5, zorder=4)
+            ax.plot(r[:, 0], r[:, 1], color=theme.MAP_STATES, lw=0.5, zorder=4)
     b = box
     ax.plot([b[2], b[3], b[3], b[2], b[2]], [b[0], b[0], b[1], b[1], b[0]], color="k", lw=1.4, zorder=6)
     ax.plot(C.POINTS[C.HOME][1], C.POINTS[C.HOME][0], "o", ms=3, color="k", zorder=6)
@@ -111,7 +112,7 @@ def jet_loop(odir, times, fhr, label, cache, box, save_gif):
     cb.set_label("250 mb wind speed (mph; 100 mph ≈ 87 kt)", fontsize=8)
     t = ax.set_title("", fontsize=11, loc="left", weight="bold", pad=maps.title_pad(ax))
     tx = ax.text(0.99, 0.01, "", transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5, weight="bold", zorder=9,
-                 bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
+                 color=theme.MAP_INK, bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
     near = (lat >= b[0] - 3) & (lat <= b[1] + 3) & (lon >= b[2] - 3) & (lon <= b[3] + 3)
     layers, peaks = [], []
     frames = []

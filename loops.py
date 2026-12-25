@@ -52,6 +52,7 @@ from scipy.io import netcdf_file
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE) if HERE not in sys.path else None
 import localrab_config as C  # LocalRAB: settings from localrab.toml
+import theme_apply as theme  # the look: theme.py
 CODE = HERE                        # where geo/ lives (replay.py repoints HERE at its replay folder)
 sys.path.insert(0, HERE)
 import maps  # noqa: E402
@@ -60,7 +61,7 @@ from combo import POINTS, save_gif  # noqa: E402
 
 BOX = C.BOX_T
 CAPE_LEV = [100, 250, 500, 1000, 1500, 2000, 3000, 4000, 99999]
-CAPE_COL = ["#fff59d", "#ffd54f", "#ffb300", "#fb8c00", "#f4511e", "#d32f2f", "#ad1457", "#6a1b9a"]
+CAPE_COL = theme.scale("cape", ["#fff59d", "#ffd54f", "#ffb300", "#fb8c00", "#f4511e", "#d32f2f", "#ad1457", "#6a1b9a"])
 CAPE = cmap_levels(CAPE_LEV, CAPE_COL, "cape")
 REL = dict(instab=250.0, rain_acc=0.10, snow_acc=0.1, ice_acc=0.02, sleet_acc=0.1, gust=45, outage=2, jet=150)
 WCHILL_REL = 15.0                 # wind chill at or below this (°F) is worth sending
@@ -128,7 +129,7 @@ def loop_field(odir, name, lat, lon, times, fhr, grids, cm_norm, title, sub, uni
     colorbar(fig, cm_norm, unit, extend=extend)
     t = ax.set_title("", fontsize=11, loc="left", weight="bold", pad=maps.title_pad(ax))
     tx = ax.text(0.99, 0.01, "", transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5, weight="bold", zorder=9,
-                 bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
+                 color=theme.MAP_INK, bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
     agg = np.nanmin if stat == "min" else np.nanmax
     layers = []
 
@@ -160,7 +161,7 @@ def instab_loop(odir):
     colorbar(fig, CAPE, "surface-based CAPE (J/kg), ensemble mean")
     t = ax.set_title("", fontsize=11, loc="left", weight="bold", pad=maps.title_pad(ax))
     tx = ax.text(0.99, 0.01, "", transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5, weight="bold", zorder=9,
-                 bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
+                 color=theme.MAP_INK, bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
     layers = []
 
     def draw(k):
@@ -196,7 +197,7 @@ GUST = cmap_levels([20, 30, 40, 50, 58, 70, 80, 120],
                    ["#e0f2f1", "#80cbc4", "#26a69a", "#fdd835", "#fb8c00", "#e53935", "#8e24aa"], "gust")
 WCHILL = cmap_levels([-40, -20, -10, 0, 10, 20, 32, 40],
                      ["#4a148c", "#7b1fa2", "#3949ab", "#1e88e5", "#4fc3f7", "#b3e5fc", "#eceff1"], "wchill")
-OUT_COL = ["#fff176", "#ffb300", "#f4511e", "#c2185b", "#4a148c"]
+OUT_COL = theme.scale("outage", ["#fff176", "#ffb300", "#f4511e", "#c2185b", "#4a148c"])
 OUTAGE = cmap_levels([1, 2, 3, 4, 5, 6], OUT_COL, "outage")
 # Level words from what each level was followed by in the 42-case EAGLE-I check (2026-12-23, typical county share of
 # customers out: 1 ~0.6 %, 2 ~0.9 %, 3 ~1.9 %, 4 ~7 %; level 5 never came up in the cases). Durations were dropped:
@@ -337,7 +338,7 @@ def outage_loop(odir, lat, lon, times, fhr, label, level, driver, sub_extra=""):
     cb.set_label("power-outage risk level (how many outages to expect)", fontsize=8)
     t = ax.set_title("", fontsize=11, loc="left", weight="bold", pad=maps.title_pad(ax))
     tx = ax.text(0.99, 0.01, "", transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5, weight="bold", zorder=9,
-                 bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
+                 color=theme.MAP_INK, bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
     inside = in_box(lat, lon)
     names = {1: "ice", 2: "wind", 3: "storms", 4: "wet snow"}
     layers = []
@@ -465,8 +466,8 @@ FRZH = cmap_levels([1, 3, 6, 12, 24, 36, 48, 999], ["#e1f5fe", "#81d4fa", "#29b6
                    "frzh")
 HEAT = cmap_levels([80, 90, 100, 105, 110, 115, 125], ["#fff59d", "#ffcc80", "#ff9800", "#f4511e", "#c62828", "#880e4f"], "heat")
 FOG = cmap_levels([10, 30, 50, 70, 90, 100], ["#eceff1", "#b0bec5", "#78909c", "#546e7a", "#263238"], "fog")
-PAINT_COL = ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00", "#a65628", "#f781bf", "#17becf", "#bcbd22", "#666666",
-             "#1b9e77", "#d95f02"]
+PAINT_COL = theme.scale("members", ["#e41a1c", "#377eb8", "#4daf4a", "#984ea3", "#ff7f00", "#a65628", "#f781bf", "#17becf", "#bcbd22", "#666666",
+             "#1b9e77", "#d95f02"])
 HEAT_REL, FOG_REL, FREEZE_HOURS_REL, PAINT_REL = 105.0, 40.0, 24, 30.0
 FOG_AREA = 10                     # "dense" = the 10th-highest point in the box (~90 km² of 3 km cells), not one stray cell
 
@@ -613,10 +614,10 @@ def paint_loop(odir, z, ix, lat, lon, times, fhr, label, cape, key="paint", name
     basemap(ax, lat, lon, POINTS, C.HOME)
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color=c, label=n) for c, n in zip(cols, names)], loc="lower center", ncol=min(6, len(names)),
-               fontsize=7, frameon=False, bbox_to_anchor=(0.5, -0.01))
+               fontsize=7, frameon=False, labelcolor=theme.MAP_FRAME_TEXT, bbox_to_anchor=(0.5, -0.01))
     t = ax.set_title("", fontsize=11, loc="left", weight="bold", pad=maps.title_pad(ax))
     tx = ax.text(0.99, 0.01, "", transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5, weight="bold", zorder=9,
-                 bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
+                 color=theme.MAP_INK, bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
     inside = in_box(lat, lon)
     layers = []
     share = np.zeros((len(times),) + lat.shape)
@@ -648,22 +649,22 @@ def paint_loop(odir, z, ix, lat, lon, times, fhr, label, cape, key="paint", name
 
 # ---------------------------------------------------------------- added 2026-12-22 (round 4): severe storms, fire, road ice,
 # flood, flight categories, smoke. Fields from hazards.npz (targets/hazards.py) and the NetCDF; each loop is isolated.
-PROB_COL = ["#c8e6c9", "#81c784", "#fdd835", "#fb8c00", "#e53935", "#8e24aa"]
+PROB_COL = theme.scale("hailp", ["#c8e6c9", "#81c784", "#fdd835", "#fb8c00", "#e53935", "#8e24aa"])
 HAILP = cmap_levels([10, 20, 30, 50, 70, 90, 101], PROB_COL, "hailp")
 UHP = cmap_levels([10, 20, 30, 50, 70, 90, 101], ["#e1bee7", "#ba68c8", "#8e24aa", "#e53935", "#b71c1c", "#3e0000"], "uhp")
 LTNGP = cmap_levels([10, 30, 50, 70, 90, 101], ["#fff9c4", "#ffee58", "#fbc02d", "#f57f17", "#bf360c"], "ltngp")
 FLOODP = cmap_levels([5, 10, 20, 30, 50, 70, 101], ["#bbdefb", "#64b5f6", "#1e88e5", "#3949ab", "#7b1fa2", "#c2185b"], "floodp")
 SMOKE = cmap_levels([5, 12, 35, 55, 150, 250, 500], ["#eceff1", "#cfd8dc", "#a1887f", "#8d6e63", "#6d4c41", "#3e2723"], "smoke")
-SEV_COL = ["#ffeb3b", "#fb8c00", "#d50000"]
+SEV_COL = theme.scale("severe", ["#ffeb3b", "#fb8c00", "#d50000"])
 SEVERE = cmap_levels([1, 2, 3, 4], SEV_COL, "severe")
 SEV_WORDS = {1: "isolated severe", 2: "scattered severe", 3: "significant severe"}
-FIRE_COL = ["#ffcc80", "#ef6c00", "#b71c1c"]
+FIRE_COL = theme.scale("fire", ["#ffcc80", "#ef6c00", "#b71c1c"])
 FIRE = cmap_levels([1, 2, 3, 4], FIRE_COL, "fire")
 FIRE_WORDS = {1: "elevated", 2: "critical (Red Flag-like)", 3: "extreme"}
-ROAD_COL = ["#b3e5fc", "#4fc3f7", "#d81b60"]
+ROAD_COL = theme.scale("road", ["#b3e5fc", "#4fc3f7", "#d81b60"])
 ROAD = cmap_levels([1, 2, 3, 4], ROAD_COL, "road")
 ROAD_WORDS = {1: "frost / black ice possible", 2: "wet roads freezing", 3: "freezing rain glaze"}
-FLT_COL = ["#43a047", "#1e88e5", "#e53935", "#d81b60"]
+FLT_COL = theme.scale("flight", ["#43a047", "#1e88e5", "#e53935", "#d81b60"])
 FLIGHT = cmap_levels([0, 1, 2, 3, 4], FLT_COL, "flight")
 FLT_WORDS = ["VFR", "MVFR", "IFR", "LIFR"]
 HAIL_REL, UH_REL, LTNG_REL, FLOOD_REL, FLOOD3_REL, SMOKE_REL, SMOKE_MIN = 30.0, 30.0, 60.0, 30.0, 2.0, 35.0, 12.0
@@ -710,7 +711,7 @@ def level_loop(odir, name, lat, lon, times, fhr, level, cm_norm, cols, words, ti
     cb.set_label(cb_label, fontsize=8)
     t = ax.set_title("", fontsize=11, loc="left", weight="bold", pad=maps.title_pad(ax))
     tx = ax.text(0.99, 0.01, "", transform=ax.transAxes, ha="right", va="bottom", fontsize=8.5, weight="bold", zorder=9,
-                 bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
+                 color=theme.MAP_INK, bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
     inside = in_box(lat, lon)
     lo = b[0]
     layers = []
@@ -912,7 +913,7 @@ ETA_SHIFT = 30                    # a cluster may move up to 30 cells (~90 km, ~
 ETA_MERGE = 8                     # two tracks within 8 cells (~24 km) of each other have merged
 ETA_KEEP = 25                     # a track keeps next-hour clusters within 25 cells (~75 km) of its point
 ETA_TRACKS = 6                    # draw the biggest 6 tracks
-ETA_GRAY = ["#e0e0e0", "#bdbdbd", "#9e9e9e", "#757575"]
+ETA_GRAY = theme.scale("storm_share", ["#e0e0e0", "#bdbdbd", "#9e9e9e", "#757575"])
 
 
 def storm_tracks(hit, lat, lon, p=None):
@@ -1041,7 +1042,7 @@ def eta_loop(odir, z, ix, lat, lon, times, fhr, label):
     basemap(ax, lat, lon, POINTS, C.HOME)
     for n, (la, lo) in ETA_POINTS.items():                # labeled below the dot: right of it sit Sherman's and Bonham's
         ax.plot(lo, la, "o", ms=2.5, color="k", zorder=6)
-        ax.text(lo - 0.05, la - 0.1, n, fontsize=6.5, zorder=6, bbox=dict(fc="white", ec="none", alpha=0.6, pad=0.6))
+        ax.text(lo - 0.05, la - 0.1, n, fontsize=6.5, zorder=6, color=theme.MAP_INK, bbox=dict(fc="white", ec="none", alpha=0.6, pad=0.6))
     cols = (PAINT_COL * 2)[:max(1, len(tracks))]
     halo = [pe.withStroke(linewidth=2.2, foreground="white")]
     drawn = []                                             # (last frame of the track, its artists): hidden once it has ended
@@ -1079,7 +1080,7 @@ def eta_loop(odir, z, ix, lat, lon, times, fhr, label):
     box = "storms arrive (est.):\n" + "\n".join(f"{n}: {short(times[k]) if k is not None else 'none in this run'}"
                                                  for n, k in arrive.items())
     ax.text(0.01, 0.01, box, transform=ax.transAxes, ha="left", va="bottom", fontsize=7, zorder=9,
-            bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
+            color=theme.MAP_INK, bbox=dict(fc="white", ec="#555", lw=0.5, alpha=0.9))
     t = ax.set_title("", fontsize=11, loc="left", weight="bold", pad=maps.title_pad(ax))
     layers = []
 

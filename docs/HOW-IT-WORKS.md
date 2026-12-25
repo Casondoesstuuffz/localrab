@@ -173,7 +173,7 @@ than half", not as an exact number.
 
 ## Step 7: draw maps, loops and bulletins
 
-- [`maps.py`](../maps.py) draws the maps and the web page.
+- [`maps.py`](../maps.py) draws the maps and the web page. Names, colors and fonts come from [`theme.py`](../theme.py).
 - [`guidance.py`](../guidance.py) writes a text bulletin for each town, plus one data file per cycle
   ([NetCDF](https://www.unidata.ucar.edu/software/netcdf/)) with the hourly grids for your own programs.
 - [`combo.py`](../combo.py) makes the clouds and precipitation-type loop.
