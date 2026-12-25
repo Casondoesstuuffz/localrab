@@ -17,4 +17,4 @@ with, reviewed by or endorsed by NOAA, the National Weather Service or any other
 **Do not use LocalRAB for any decision about life, safety, property or travel.** For that, use the
 [National Weather Service](https://www.weather.gov/), NOAA Weather Radio, and your local emergency officials.
 
-The software is provided "as is", without warranty of any kind (see `LICENSE`).
+The software is provided "as is", without warranty of any kind (see [`LICENSE`](LICENSE)).

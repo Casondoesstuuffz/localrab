@@ -19,7 +19,7 @@ pre{padding:10px;overflow-x:auto}.warn{background:#fff6e5;border-left:4px solid 
 <a href="#products">Products</a><a href="#bulletin">Bulletins</a><a href="#grids">Gridded output</a><a href="#versions">Versions</a>
 <a href="#verification">Verification</a><a href="#weaknesses">Known weaknesses</a><a href="#files">Files</a></nav>
 <main>
-<p class="warn">This page describes NTRAB (North Texas Rapid Analysis &amp; Blend), the original that LocalRAB comes from; its products are named LocalRAB-... here. The box, towns, stations and verification numbers below are NTRAB's; yours are set in <code>localrab.toml</code>. The trained models were fitted to Texas/Oklahoma/Arkansas/Louisiana data.</p>
+<p class="warn">This page describes NTRAB (North Texas Rapid Analysis &amp; Blend), the original that LocalRAB comes from; its products are named LocalRAB-... here. The box, towns, stations and verification numbers below are NTRAB's; yours are set in <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/localrab.toml"><code>localrab.toml</code></a>. The trained models were fitted to Texas/Oklahoma/Arkansas/Louisiana data.</p>
 
 <section id="overview"><h2>Overview</h2>
 <p>LocalRAB blends a small time-lagged ensemble of NOAA's convection-allowing models (HRRR, RAP, RRFS) over a box over North Texas and southern Oklahoma, and post-processes each member with statistical models trained on 12 winters of North Texas observations.
@@ -218,7 +218,7 @@ Tw 0.96 → 0.87 and the Tw bias +0.25 → +0.03.</li></ul>
 precipitation-type flags 0.244. The HRRR was 2–4 °F (1–2 °C) too warm at 900–850 mb against the 12Z FWD sounding.
 One event only, so this doesn't rank the versions. Code and data: a one-off scoring script (not included).</p>
 <h3>Routine (live)</h3>
-<p>After every run, <code>verify.py</code> pairs each saved forecast with the METAR at the town's ASOS and scores by stream
+<p>After every run, <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/verify.py"><code>verify.py</code></a> pairs each saved forecast with the METAR at the town's ASOS and scores by stream
 (production/para), version and lead time: T MAE and bias (raw and LocalRAB-T), PoP Brier, type Brier, accuracy and
 POD/FAR per type, low/middle cloud vs the ASOS sky. Running summary: <a href="../verify/index.html">verification page</a>
 (on a run page: <code>output/verify/index.html</code>).</p></section>
@@ -239,7 +239,7 @@ RRFS in particular may need its own calibration (failover mode).</li>
 </ul></section>
 
 <section id="files"><h2>Files</h2>
-<table><tr><th>Path (under the output folder (<code>localrab.toml</code> [output] dir))</th><th>Content</th></tr>
+<table><tr><th>Path (under the output folder (<a href="https://github.com/Casondoesstuuffz/localrab/blob/main/localrab.toml"><code>localrab.toml</code></a> [output] dir))</th><th>Content</th></tr>
 <tr><td>latest/index.html</td><td>the newest run's page, maps and GIFs</td></tr>
 <tr><td>latest/summary.json</td><td>town values, cycle block, product versions, hourly guidance per town</td></tr>
 <tr><td>latest/bulletins/</td><td>text bulletins</td></tr>
@@ -247,5 +247,5 @@ RRFS in particular may need its own calibration (failover mode).</li>
 <tr><td>fcstlog/</td><td>forecast logs: every member at the towns and a coarse grid (kept)</td></tr>
 <tr><td>verify/</td><td>verification page, scores, matched pairs</td></tr>
 <tr><td>para/</td><td>parallel run (same layout), when enabled</td></tr></table>
-<p class="small">Code: the LocalRAB folder (run.py, guidance.py, targets/, verify.py).</p></section>
+<p class="small">Code: the LocalRAB folder (<a href="https://github.com/Casondoesstuuffz/localrab/blob/main/run.py"><code>run.py</code></a>, <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/guidance.py"><code>guidance.py</code></a>, <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/targets"><code>targets/</code></a>, <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/verify.py"><code>verify.py</code></a>).</p></section>
 </main></body></html>
