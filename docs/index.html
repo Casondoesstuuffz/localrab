@@ -62,7 +62,7 @@ The runner starts 2 h 5 min after each cycle (8:05 PM, 2:05 AM, 8:05 AM, 2:05 PM
 whichever is in force on that date (America/Chicago). Cycles keep their UTC names (18Z) with the Central time beside them.
 File names and the data files (summary.json, NetCDF, forecast logs) stay in UTC.</li>
 <li><b>Standard window:</b> f01–f36 of the cycle (since 2026-12-14). The first hours are already past at issue time, as with NBM f01.</li>
-<li><b>Ensemble size by lead</b> (on-time cycle): f01–f17 six members, f18–f21 five, f22–f36 four.</li>
+<li><b>Ensemble size by lead</b> (on-time cycle): up to f19 five members, f20–f22 four, f23–f36 three; a run started later can have six.</li>
 </ul></section>
 
 <section id="products"><h2>Products</h2>
@@ -81,7 +81,7 @@ and storm reports. Run on every wet member-hour (≥ 0.004 in [0.1 mm] or ≥ 15
 <td>Two gradient-boosted regressors predict the correction (observed − model) from the member's own column, position,
 local hour and season ("M1 portable" of the v4 T/Td MOS). Experimental.</td></tr>
 <tr><td>Spread</td><td>Member agreement on the most likely type, T percentiles, sky range, PoP as a member fraction.</td>
-<td>With 4–6 members the 10th/90th percentiles are close to the coldest/warmest member.</td></tr>
+<td>With 3–6 members the 10th/90th percentiles are close to the coldest/warmest member.</td></tr>
 </table>
 <tr><td>Hazards<br><span class="small">gusts, wind, strong echoes, visibility</span></td>
 <td>Hourly ensemble-mean and 90th-percentile surface gust, mean 10 m wind, share of members with ≥ 40 and ≥ 50 dBZ,
@@ -163,7 +163,7 @@ tag stays. The ensemble-mean gust smooths out thunderstorm gusts, and the ice pa
 <section id="bulletin"><h2>Text bulletins</h2>
 <p>One per town, MOS/NBM-text style, 12 hours per block, each hour in UTC and in Central time. Files: <code>bulletins/KGYI.txt</code> …, <code>bulletins/all.txt</code>.</p>
 <table><tr><th>Row</th><th>Meaning</th></tr>
-<tr><td>UTC, CT, FHR</td><td>valid hour in UTC (24-hour, <code>21Z</code>), the same hour in Central time (12-hour, <code>3P</code> = 3 PM, <code>12A</code> = midnight; CST/CDT as in the header line) and hours after the cycle</td></tr>
+<tr><td>UTC, LT, FHR</td><td>valid hour in UTC (24-hour, <code>21Z</code>), the same hour in local time (12-hour, <code>3P</code> = 3 PM, <code>12A</code> = midnight; CST/CDT as in the header line) and hours after the cycle</td></tr>
 <tr><td>TMP, DPT, TWB</td><td>LocalRAB-T temperature, dewpoint, wet-bulb (°F, ensemble mean)</td></tr>
 <tr><td>T10, T90</td><td>10th and 90th percentile of the members' LocalRAB-T temperature</td></tr>
 <tr><td>SKY, CLD</td><td>mean total cloud (%) and sky words CL/FW/SC/BK/OV (oktas: &lt;0.5, &lt;2.5, &lt;4.5, &lt;7.5, else)</td></tr>
@@ -233,7 +233,7 @@ v4.0 only raises fzra POD in those cases from 0.08 to 0.15.</li>
 <li>Trained on HRRR f01 only. Later lead times and the RAP/RRFS members are assumed, not proven, to behave the same;
 RRFS in particular may need its own calibration (failover mode).</li>
 <li>LocalRAB-SKY is uncorrected model cloud. Models carry thin cirrus that ASOS cannot see (ceilometers reach ~12,000 ft).</li>
-<li>Small ensemble (4–6 members): probabilities are coarse (steps of 17–25 %) and percentiles are near the extremes.</li>
+<li>Small ensemble (3–6 members): probabilities are coarse (steps of 17–33 %) and percentiles are near the extremes.</li>
 <li>Town values come from the nearest grid point to the town center, not the airport.</li>
 <li>Hourly precipitation thresholds (0.004 in, 0.1 mm) and the "wet member" rule make light drizzle hard to catch.</li>
 </ul></section>

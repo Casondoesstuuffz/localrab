@@ -4,6 +4,8 @@ Ideas for changing LocalRAB, each with what to know first and a prompt for an AI
 [Claude Code](https://code.claude.com/docs/en/overview) or [Codex](https://github.com/openai/codex). Run the agent inside
 your `localrab` folder and change the parts in [brackets]. You can do all of this by hand too; every file is linked.
 
+New to LocalRAB? Read [`docs/HOW-IT-WORKS.md`](HOW-IT-WORKS.md) first.
+
 - [Before you start](#before-you-start)
 - [Discord alerts](#discord-alerts)
 - [OpenClaw support](#openclaw-support)

@@ -16,8 +16,8 @@
 LocalRAB (Local Rapid Analysis & Blend) runs for any box you pick in the lower 48 states. It grew out of NTRAB
 (North Texas Rapid Analysis & Blend), a private setup for one area, made configurable so you can run it for yours.
 Four times a day it takes a small time-lagged ensemble of NOAA's high-resolution models ([HRRR](https://www.nco.ncep.noaa.gov/pmb/products/hrrr/),
-[RAP](https://www.nco.ncep.noaa.gov/pmb/products/rap/) and [RRFS](https://www.nco.ncep.noaa.gov/pmb/products/rrfs/), about
-six members) on the HRRR's 3 km grid, cut to your box, and makes:
+[RAP](https://www.nco.ncep.noaa.gov/pmb/products/rap/) and [RRFS](https://www.nco.ncep.noaa.gov/pmb/products/rrfs/), usually
+five members) on the HRRR's 3 km grid, cut to your box, and makes:
 
 - maps and a web page: simulated radar colored by precipitation type, chance of snow / sleet / freezing rain,
   snow and ice totals, temperature, wind chill, cloud cover, current MRMS precip type and ASOS reports;
@@ -32,6 +32,21 @@ six members) on the HRRR's 3 km grid, cut to your box, and makes:
 | ![Animated map of forecast wind gusts over North Texas](docs/img/sample_gust.gif) | ![Animated map of the jet stream over the US](docs/img/sample_jet.gif) |
 
 *Two loops from a 12-hour test run, 25 December 2026, 12Z.*
+
+**New here?** [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) explains step by step what LocalRAB does with NOAA's forecasts, and what it is bad at.
+
+## Requirements
+
+| | |
+|---|---|
+| Computer | Linux or macOS. On Windows, use [WSL](https://learn.microsoft.com/en-us/windows/wsl/install). It has been tested with 2 CPU cores and 3 GB of memory on 3-hour runs. |
+| Python | [3.9 to 3.13](https://www.python.org/downloads/) |
+| Python packages | listed in [`requirements.txt`](requirements.txt); [`./setup.sh`](setup.sh) installs them for you, in this folder only |
+| Disk | about 1.5 GB (the packages are up to ~700 MB) |
+| Internet | about 220 MB for setup, then up to several hundred MB per 36-hour run |
+| Optional | [`requirements-grid.txt`](requirements-grid.txt), for power lines on the outage loop |
+
+No account, API key or graphics card is needed.
 
 ## Quick start (5 steps)
 
@@ -58,8 +73,7 @@ six members) on the HRRR's 3 km grid, cut to your box, and makes:
 >
 > Agents make mistakes too: read the plan and the commands before you approve them.
 
-You need Linux or macOS, [Python](https://www.python.org/downloads/) 3.9 to 3.13, about 1.5 GB of disk (the Python packages are ~700 MB) and an
-internet connection. Windows: use [WSL](https://learn.microsoft.com/en-us/windows/wsl/install).
+First check the [requirements](#requirements).
 
 1. **Download** it and go into the folder:
    ```bash
@@ -178,7 +192,9 @@ start. Logs: `output/run.log`, `verify.log`, `housekeep.log`.
 | [`model/`](model) | trained models (scikit-learn 1.6.1 pickles; only load pickles you trust) |
 | [`geo/`](geo) | map outlines ([`national/`](geo/national) = whole US), stations, optional grid layers |
 | [`tools/`](tools) | [`make_geo.py`](tools/make_geo.py), [`find_stations.py`](tools/find_stations.py), [`fetch_grid.py`](tools/fetch_grid.py), [`schedule.py`](tools/schedule.py) |
+| [`requirements.txt`](requirements.txt), [`requirements-grid.txt`](requirements-grid.txt) | the Python packages, with what each group is for |
 | [`public_page.py`](public_page.py) | optional read-only web page |
+| [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) | step-by-step explanation of the whole system |
 | [`docs/CUSTOMIZE.md`](docs/CUSTOMIZE.md) | tips and AI prompts for changing LocalRAB |
 | [`docs/index.html`](docs/index.html) | method description of the original North Texas setup (copied into each run as `docs.html`) |
 

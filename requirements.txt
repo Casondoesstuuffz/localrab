@@ -1,16 +1,30 @@
-# LocalRAB runtime (tested with Python 3.9; 3.10-3.13 use the marked versions).
-# The trained models are scikit-learn 1.6.1 pickles: keep scikit-learn at exactly 1.6.1.
+# Python packages LocalRAB needs. ./setup.sh installs them for you into .venv/. To do it by hand:
+#     python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+# Python 3.9 to 3.13 (tested with 3.9, 3.11 and 3.13). Computer needs: see "Requirements" in README.md.
+# Optional extra for power lines on the outage loop: requirements-grid.txt
+
+# --- machine learning: loads the trained models in model/ ---
+# Keep scikit-learn at exactly 1.6.1: the model files were saved with it and may not load in another version.
 scikit-learn==1.6.1
+joblib==1.5.3
+threadpoolctl==3.7.0
+
+# --- numbers and grids ---
 numpy==2.0.2 ; python_version < "3.13"
 numpy==2.1.3 ; python_version >= "3.13"
+# scipy also writes the NetCDF data files
 scipy==1.13.1 ; python_version < "3.13"
 scipy==1.14.1 ; python_version >= "3.13"
+
+# --- maps and animated loops ---
 matplotlib==3.9.4
 pillow==11.3.0
+
+# --- reading NOAA's GRIB2 weather files (eccodeslib carries the library, so nothing else to install) ---
 eccodes==2.50.1
 eccodeslib==2.43.0
 findlibs==0.1.2
-joblib==1.5.3
-threadpoolctl==3.7.0
+
+# --- settings file and time zones ---
 tomli==2.2.1 ; python_version < "3.11"
 tzdata==2026.6
