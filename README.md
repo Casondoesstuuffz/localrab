@@ -14,8 +14,9 @@
 **A do-it-yourself, extremely experimental ensemble weather guidance system for one box of the US.**
 
 LocalRAB (Local Rapid Analysis & Blend) runs for any box you pick in the lower 48 states. It grew out of NTRAB
-(North Texas Rapid Analysis & Blend), a private setup for one area, made configurable so you can run it for yours. Four times a day it takes a small
-time-lagged ensemble of NOAA's high-resolution models (HRRR, RAP and RRFS, about six members) on the HRRR's 3 km grid, cut to your box, and makes:
+(North Texas Rapid Analysis & Blend), a private setup for one area, made configurable so you can run it for yours.
+Four times a day it takes a small time-lagged ensemble of NOAA's high-resolution models (HRRR, RAP and RRFS, about
+six members) on the HRRR's 3 km grid, cut to your box, and makes:
 
 - maps and a web page: simulated radar colored by precipitation type, chance of snow / sleet / freezing rain,
   snow and ice totals, temperature, wind chill, cloud cover, current MRMS precip type and ASOS reports;
