@@ -34,6 +34,29 @@ six members) on the HRRR's 3 km grid, cut to your box, and makes:
 
 ## Quick start (5 steps)
 
+> [!TIP]
+> **Ask your AI agent of choice (such as Claude Code or Codex) to install it with your setup in mind.** Run the agent on
+> the computer that will make the forecasts, change the parts in [brackets], and paste:
+>
+> ```text
+> Install LocalRAB from https://github.com/Casondoesstuuffz/localrab on this computer.
+>
+> My setup:
+> - Area: [about 100 miles around Tulsa, Oklahoma]
+> - Main town: [Tulsa]. Other towns: [Broken Arrow, Muskogee, Bartlesville]
+> - Computer: [an always-on Ubuntu mini PC with 8 GB of RAM]
+> - Run it: [automatically, 4 times a day]
+> - View it: [from other devices on my home network only]
+>
+> Read README.md and DISCLAIMER.md first. Check that this computer has a supported Python version and enough disk space.
+> Then show me your plan and the localrab.toml settings you would use, and wait for my OK before you install anything.
+> After that, run setup.sh and one short forecast (./localrab.sh --hours 3), check the logs for errors, and show me where
+> to open the maps. Set up the schedule only once that works. Ask me before using sudo or changing my firewall, and
+> don't make anything reachable from the internet.
+> ```
+>
+> Agents make mistakes too: read the plan and the commands before you approve them.
+
 You need Linux or macOS, Python 3.9 to 3.13, about 1.5 GB of disk (the Python packages are ~700 MB) and an
 internet connection. Windows: use WSL.
 
