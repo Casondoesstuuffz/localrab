@@ -141,6 +141,7 @@ Each tip has what to know first and a ready-to-paste prompt for an AI agent, in 
 |---|---|
 | [Discord alerts](docs/CUSTOMIZE.md#discord-alerts) | post the loops worth a look to a channel after each run |
 | [OpenClaw support](docs/CUSTOMIZE.md#openclaw-support) | ask your own assistant "is anything worth a look?" |
+| [Your own website and theme](docs/CUSTOMIZE.md#your-own-website-and-theme) | show the maps with your own branding, with credit |
 | [Phone and smart-home alerts](docs/CUSTOMIZE.md#phone-and-smart-home-alerts) | notifications with ntfy, loops on a Home Assistant dashboard |
 | [Change what counts as "worth a look"](docs/CUSTOMIZE.md#change-what-counts-as-worth-a-look) | the levels were chosen for North Texas; set your own |
 | [Add a new loop or map](docs/CUSTOMIZE.md#add-a-new-loop-or-map) | draw something LocalRAB doesn't show yet |
@@ -149,6 +150,26 @@ Each tip has what to know first and a ready-to-paste prompt for an AI agent, in 
 | [Update to a newer LocalRAB](docs/CUSTOMIZE.md#update-to-a-newer-localrab) | get new versions without losing your settings |
 
 None of these add-ons ship with LocalRAB; the prompts are starting points.
+
+## Using the outputs on your website
+
+You can put LocalRAB's outputs (maps, loops, bulletins and data files) on your own website, with your own branding, colors
+and theme.
+
+**You must credit @CasonWX, with a link to this repository, somewhere on the page that shows them.** For example:
+
+```html
+<p>Forecast graphics made with <a href="https://github.com/Casondoesstuuffz/localrab">LocalRAB</a> by @CasonWX</p>
+```
+
+- You can style the credit to match your site, as long as people can see it and the link works.
+- The page LocalRAB makes (`output/latest/index.html`) already has this credit at the bottom. If you restyle or replace that
+  page, keep the credit.
+- Some data sources ask for their own credit too, such as the Iowa Environmental Mesonet for observations and SeerAI for the
+  optional power lines. The wording is in [`THIRD_PARTY.md`](THIRD_PARTY.md).
+- Please also say on the page that it is experimental and not an official forecast.
+
+[`docs/CUSTOMIZE.md`](docs/CUSTOMIZE.md) has [a prompt for building a themed page](docs/CUSTOMIZE.md#your-own-website-and-theme).
 
 ## Running it on a schedule
 
@@ -229,4 +250,5 @@ The trained models ([`model/`](model)) were fitted to IEM ASOS/RAOB archives and
 
 ## License
 
-Code and trained models: MIT (see [`LICENSE`](LICENSE)). Data and Python packages keep their own terms: see [THIRD_PARTY.md](THIRD_PARTY.md).
+Code and trained models: MIT (see [`LICENSE`](LICENSE)). Outputs shown on a website: credit @CasonWX with a link to this repository, see
+[Using the outputs on your website](#using-the-outputs-on-your-website). Data and Python packages keep their own terms: see [THIRD_PARTY.md](THIRD_PARTY.md).

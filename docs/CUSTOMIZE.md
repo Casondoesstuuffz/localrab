@@ -9,6 +9,7 @@ New to LocalRAB? Read [`docs/HOW-IT-WORKS.md`](HOW-IT-WORKS.md) first.
 - [Before you start](#before-you-start)
 - [Discord alerts](#discord-alerts)
 - [OpenClaw support](#openclaw-support)
+- [Your own website and theme](#your-own-website-and-theme)
 - [Phone and smart-home alerts](#phone-and-smart-home-alerts)
 - [Change what counts as "worth a look"](#change-what-counts-as-worth-a-look)
 - [Add a new loop or map](#add-a-new-loop-or-map)
@@ -77,6 +78,31 @@ https://docs.openclaw.ai/tools/skills for the current skill format.
 - It never makes up a value: if a file or a town is missing, it says so.
 - Show me the SKILL.md before you install it, then test it with those three questions.
 - Optional: a scheduled job that sends me a summary at [7 AM], only when a loop is worth a look.
+```
+
+## Your own website and theme
+
+You can show the maps, loops and bulletins on your own site with your own name, logo and colors. **You must credit @CasonWX
+with a link to the LocalRAB repository somewhere on the page**; see
+[Using the outputs on your website](../README.md#using-the-outputs-on-your-website).
+
+Build your page from the files in `output/latest/`: `loops.json` lists the loops and which are worth a look, and
+`summary.json` has the numbers for each town. Don't edit `output/latest/index.html`, because every run replaces it. To change
+the colors inside the maps themselves, edit [`maps.py`](../maps.py) and [`loops.py`](../loops.py).
+
+```text
+Build a web page that shows my newest LocalRAB forecast.
+
+- Site name and logo: [Tulsa Storm Watch, logo.png]
+- Colors and style: [dark blue, dark mode, large text, works on phones]
+- Show: [loops worth a look first, then the town forecasts]
+- It will be hosted: [on my existing website, uploaded after each run]
+
+Read README.md, THIRD_PARTY.md and loops.json first. Keep the page separate from LocalRAB's own files and don't edit
+anything inside output/. Show the time of the forecast, and say so clearly if it is more than 8 hours old.
+The page must show a visible credit to @CasonWX with a working link to https://github.com/Casondoesstuuffz/localrab,
+the data credits from THIRD_PARTY.md, and a note that this is experimental and not an official forecast.
+Show me your plan first, and don't upload or publish anything until I say OK.
 ```
 
 ## Phone and smart-home alerts

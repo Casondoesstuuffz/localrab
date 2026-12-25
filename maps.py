@@ -346,6 +346,7 @@ figure{{margin:0}}figure img{{width:100%;border:1px solid #e3e7ee;border-radius:
 <section class="note">LocalRAB-PT (precipitation type) is a gradient-boosted classifier trained on HRRR forecasts at ~290 TX/OK/AR/LA ASOS stations (2014-2026), four
 upper-air sites and storm reports (IEM archives), run on each member of a time-lagged HRRR + RRFS + RAP ensemble. Accumulating snow = falling snow × Kuchera ratio × a surface-warmth
 melting factor. Ice = simplified FRAM. Experimental: not an official forecast.</section>
+<section class="note">Made with <a href="https://github.com/Casondoesstuuffz/localrab">LocalRAB</a> by @CasonWX.</section>
 </main><script>const F={frames};const sl=document.getElementById('sl'),im=document.getElementById('frame'),lab=document.getElementById('lab');
 sl.max=Math.max(F.length-1,0);function show(i){{if(!F.length)return;im.src=F[i].file;lab.textContent=F[i].label}}sl.oninput=e=>show(+e.target.value);show(0);</script>
 </body></html>"""

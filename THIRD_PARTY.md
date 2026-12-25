@@ -2,6 +2,7 @@
 
 LocalRAB's own code is MIT-licensed (see [`LICENSE`](LICENSE)). It ships or downloads the third-party material below, each
 under its own terms. Please keep these credits when you share maps, loops or other output.
+The credit for LocalRAB itself is in [Using the outputs on your website](README.md#using-the-outputs-on-your-website).
 
 ## Data the release downloads when it runs
 
