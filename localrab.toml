@@ -1,0 +1,132 @@
+# LocalRAB settings. Everything area-specific lives in this one file.
+# After changing [area] or [[towns]], run:  ./localrab.sh --prepare   (re-cuts the map files, finds stations)
+# Check this file any time with:           .venv/bin/python localrab_config.py
+
+[area]
+name = "North Texas"              # shown in page titles and captions
+# Forecast box in degrees (west longitudes are negative). Must sit inside the HRRR CONUS grid
+# (lower 48 states); localrab_config.py checks it. Bigger boxes = bigger downloads and slower runs:
+# this one (3.2 x 4.5 degrees, ~170,000 km2) downloads ~150-250 MB per run.
+top = 34.9
+bottom = 31.7
+left = -99.1
+right = -94.6
+timezone = "America/Chicago"      # IANA name, for every time a person reads (UTC is shown beside it)
+primary_town = "Dallas"           # drawn bold on maps; must be one of the towns below
+
+# Towns: forecast points (bulletins, timelines, map labels). lat/lon = town center.
+# asos = optional ICAO id of the nearest airport weather station (for bulletins and verification).
+# Leave it out and tools/find_stations.py picks the nearest ASOS within 25 km.
+[[towns]]
+name = "Dallas"
+lat = 32.777
+lon = -96.797
+asos = "KDAL"
+
+[[towns]]
+name = "Fort Worth"
+lat = 32.755
+lon = -97.331
+asos = "KFTW"
+
+[[towns]]
+name = "Denton"
+lat = 33.215
+lon = -97.133
+asos = "KDTO"
+
+[[towns]]
+name = "McKinney"
+lat = 33.198
+lon = -96.615
+asos = "KTKI"
+
+[[towns]]
+name = "Sherman"
+lat = 33.636
+lon = -96.609
+asos = "KGYI"
+
+[[towns]]
+name = "Gainesville"
+lat = 33.625
+lon = -97.133
+asos = "KGLE"
+
+[[towns]]
+name = "Durant"
+lat = 33.994
+lon = -96.371
+asos = "KDUA"
+
+[[towns]]
+name = "Paris"
+lat = 33.661
+lon = -95.556
+asos = "KPRX"
+
+[[towns]]
+name = "Wichita Falls"
+lat = 33.914
+lon = -98.493
+asos = "KSPS"
+
+[[towns]]
+name = "Tyler"
+lat = 32.351
+lon = -95.301
+asos = "KTYR"
+
+[[towns]]
+name = "Ardmore"
+lat = 34.174
+lon = -97.144
+asos = "KADM"
+
+[storm_path]
+# The storm-path ("eta") loop prints arrival times for these towns in its caption box.
+towns = ["Dallas", "Fort Worth", "Denton", "McKinney", "Sherman", "Paris", "Tyler"]
+# loops.json marks the loop "worth a look" when storms reach any of these towns.
+alert_towns = ["Dallas", "Fort Worth"]
+# Extra dots drawn on this loop only (not forecast points), e.g. small towns you care about:
+# extra = [ { name = "Somewhere", lat = 33.0, lon = -96.0 } ]
+extra = []
+
+[loops]
+# Which GIF loops to make. "all", or a list from:
+#   outage severe eta winter_acc ice_acc roadice sleet_acc snow_acc hail uh freeze flood rain_acc paint
+#   gust fire wchill heat fog lightning hailpaint smoke flight instab jet
+# "jet" downloads ~4 MB of GFS data per run; "outage" draws power lines only after tools/fetch_grid.py.
+enabled = ["all"]
+disabled = []
+
+[output]
+dir = "output"                    # relative to this folder, or an absolute path / ~/path
+hours = 36                        # forecast hours per run (f01..f36 of the cycle)
+keep_days = 3                     # run folders older than this are deleted
+
+[schedule]
+# LocalRAB runs once per cycle. Cycles are UTC synoptic hours; a cycle's data is complete
+# about 2 hours later, so the default start is HH+2:05 UTC. `python tools/schedule.py`
+# prints a cron line and writes systemd units from these values.
+cycles = [0, 6, 12, 18]
+start_after_minutes = 125
+
+[public_page]
+# A tiny read-only web page with the latest maps and loops (public_page.py).
+enabled = false
+port = 8800
+bind = "127.0.0.1"                # "0.0.0.0" to let other machines on your network see it
+
+[verify]
+# Filled in by tools/find_stations.py (geo/stations.json). Set them here to override:
+# neighbors = { KXXX = [lat, lon] }          # extra ASOS used to sanity-check observed precip type
+# raob = { KXXX = [lat, lon] }               # upper-air sites used for the same check
+# asos_networks = ["TX_ASOS", "OK_ASOS"]     # IEM networks for the "current observations" map
+
+[utility_names]
+# Optional short names for electric utilities in the outage-loop caption (after tools/fetch_grid.py).
+# "LONG NAME FROM HIFLD" = "Short"
+
+[network]
+user_agent = "localrab/1.0 (experimental weather guidance)"

@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+# your forecasts and logs
+output/
+output-test/
+*.log
+.setup-test.toml
+# made for your area by setup.sh / localrab.sh --prepare / tools/
+/geo/*.json
+/systemd/
+# macOS
+.DS_Store

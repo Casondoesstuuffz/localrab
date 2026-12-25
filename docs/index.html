@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>LocalRAB: product documentation</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:15px/1.5 -apple-system,system-ui,sans-serif;margin:0;background:#f4f6f9;color:#1d2430}
+header{background:#1d3b6e;color:#fff;padding:18px 24px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;opacity:.85}
+nav{background:#fff;border-bottom:1px solid #dde3ec;padding:8px 24px;font-size:13.5px;position:sticky;top:0}
+nav a{margin-right:14px;color:#1d3b6e;text-decoration:none}
+main{max-width:1050px;margin:auto;padding:18px 24px}
+section{background:#fff;border-radius:10px;padding:16px 20px;margin-bottom:18px;box-shadow:0 1px 3px #0001}
+h2{font-size:18px;color:#1d3b6e;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+table{border-collapse:collapse;font-size:13.5px;margin:6px 0}td,th{padding:5px 10px;border-bottom:1px solid #e3e7ee;text-align:left;vertical-align:top}
+th{background:#f0f4fa}code,pre{font:12.5px ui-monospace,Menlo,monospace;background:#f4f6f9;border-radius:4px}code{padding:1px 4px}
+pre{padding:10px;overflow-x:auto}.warn{background:#fff6e5;border-left:4px solid #f0a020;padding:8px 12px;border-radius:4px}
+.small{font-size:12.5px;color:#555}
+</style></head><body>
+<header><h1>NTRAB · North Texas Rapid Analysis &amp; Blend</h1>
+<p>Experimental hourly guidance for North Texas · product documentation · the original behind LocalRAB</p></header>
+<nav><a href="#overview">Overview</a><a href="#domain">Domain</a><a href="#inputs">Inputs</a><a href="#cycles">Cycles</a>
+<a href="#products">Products</a><a href="#bulletin">Bulletins</a><a href="#grids">Gridded output</a><a href="#versions">Versions</a>
+<a href="#verification">Verification</a><a href="#weaknesses">Known weaknesses</a><a href="#files">Files</a></nav>
+<main>
+<p class="warn">This page describes NTRAB (North Texas Rapid Analysis &amp; Blend), the original that LocalRAB comes from; its products are named LocalRAB-... here. The box, towns, stations and verification numbers below are NTRAB's; yours are set in <code>localrab.toml</code>. The trained models were fitted to Texas/Oklahoma/Arkansas/Louisiana data.</p>
+
+<section id="overview"><h2>Overview</h2>
+<p>LocalRAB blends a small time-lagged ensemble of NOAA's convection-allowing models (HRRR, RAP, RRFS) over a box over North Texas and southern Oklahoma, and post-processes each member with statistical models trained on 12 winters of North Texas observations.
+It is issued four times a day as hourly guidance out to 36 hours: maps, a web page, MOS-style text bulletins for twelve
+towns, and one gridded NetCDF file per cycle.</p>
+<p class="warn">Experimental. Not an official forecast and not a substitute for the National Weather Service
+(NWS Fort Worth, Norman and Shreveport).</p></section>
+
+<section id="domain"><h2>Domain and grid</h2>
+<ul>
+<li><b>Box:</b> 31.7–34.9° N, 99.1–94.6° W (Wichita Falls to Tyler, Ardmore to south of Dallas–Fort Worth).</li>
+<li><b>Grid:</b> the HRRR's 3 km (2-mile) Lambert conformal grid, cut to the box (120 × 143 points). RAP members are
+mapped to it by nearest neighbor; in failover the RRFS 3 km grid is used.</li>
+<li><b>Towns</b> (bulletins and verification, with their ASOS): Sherman KGYI, Denton KDTO, McKinney KTKI, Dallas KDAL,
+Fort Worth KFTW, Gainesville KGLE, Durant KDUA, Paris KPRX, Wichita Falls KSPS, Tyler KTYR, Bonham KF00, Ardmore KADM.
+Town values are the grid point nearest the town center, which can be a few miles from the airport.</li>
+</ul>
+</section>
+
+<section id="inputs"><h2>Inputs: the time-lagged ensemble</h2>
+<table><tr><th>Member</th><th>Model run</th><th>Reaches</th></tr>
+<tr><td>HRRR (cycle run)</td><td>newest 00/06/12/18Z HRRR, 48-h run</td><td>f48</td></tr>
+<tr><td>HRRR (hour before)</td><td>the hourly run before the newest</td><td>18 h</td></tr>
+<tr><td>HRRR (lagged 48 h)</td><td>previous synoptic 48-h run</td><td>48 h from its start</td></tr>
+<tr><td>RRFS</td><td>newest 00/06/12/18Z RRFS (NOMADS, byte-range reads)</td><td>48 h used</td></tr>
+<tr><td>RAP</td><td>newest RAP</td><td>21 or 51 h</td></tr></table>
+<p>Fields: 2 m T/Td, surface pressure, 10 m wind, 1-h precipitation, composite reflectivity, the models' own
+precipitation-type flags, T and RH at 925/850/700 mb, total/low/middle/high cloud. Observations shown on the page: MRMS
+PrecipFlag and ASOS present weather (IEM). <b>Failover:</b> if the HRRR is missing two runs in a row (planned HRRR/RAP
+retirement, or an outage) the ensemble is built from lagged RRFS runs and the page says so.</p></section>
+
+<section id="cycles"><h2>Cycles and lead times</h2>
+<ul>
+<li><b>Cycles:</b> 00, 06, 12 and 18Z (6 PM, 12 AM, 6 AM and 12 PM CST; one hour later during CDT). A run belongs to the cycle of its newest HRRR run, floored to the synoptic hour.
+The runner starts 2 h 5 min after each cycle (8:05 PM, 2:05 AM, 8:05 AM, 2:05 PM CST / 0205Z, 0805Z, 1405Z, 2005Z), when the cycle's HRRR 48-h run is complete.</li>
+<li><b>Lead times:</b> hourly. Products are labeled by cycle and forecast hour, for example
+<code>LocalRAB-PT v2.0 18Z (12 PM CST) f06, valid Mon 6 PM CST / 0000Z</code>.</li>
+<li><b>How times are written:</b> every time a person reads (map titles, GIF frames, chart axes, pages, bulletins) shows
+12-hour US Central time next to 24-hour UTC, Central first: <code>Tue 3 PM CST / 2100Z</code>. Central is CST or CDT,
+whichever is in force on that date (America/Chicago). Cycles keep their UTC names (18Z) with the Central time beside them.
+File names and the data files (summary.json, NetCDF, forecast logs) stay in UTC.</li>
+<li><b>Standard window:</b> f01–f36 of the cycle (since 2026-12-14). The first hours are already past at issue time, as with NBM f01.</li>
+<li><b>Ensemble size by lead</b> (on-time cycle): f01–f17 six members, f18–f21 five, f22–f36 four.</li>
+</ul></section>
+
+<section id="products"><h2>Products</h2>
+<table><tr><th>Product</th><th>What it is</th><th>Method</th></tr>
+<tr><td><b>LocalRAB-PT</b> v2.0<br><span class="small">precipitation type</span></td>
+<td>Chance of rain, snow, sleet and freezing rain if precipitation falls, hourly at every grid point; chance of snow/mix,
+sleet, freezing rain at any time; accumulating snow, Kuchera snow, ice accretion, simulated radar colored by type.</td>
+<td>Gradient-boosted classifier, 12 features (surface T/Td/Tw, T and Tw at 925/850/700 mb, warmest layer, Bourgouin melting and
+refreezing energy), trained MOS-style on HRRR f01 at ~290 TX/OK/AR/LA ASOS stations 2014–2026 plus four sounding sites
+and storm reports. Run on every wet member-hour (≥ 0.004 in [0.1 mm] or ≥ 15 dBZ); the ensemble value is the mean over wet members.</td></tr>
+<tr><td><b>LocalRAB-SKY</b> v1.0<br><span class="small">cloud cover</span></td>
+<td>Total, low, middle and high cloud (hourly maps, town timelines, sunny/cloudy daylight hours).</td>
+<td>Ensemble mean of the members' own cloud fields; no statistical correction yet.</td></tr>
+<tr><td><b>LocalRAB-T</b> v1.0<br><span class="small">2 m temperature, dewpoint, wet-bulb</span></td>
+<td>MOS-corrected 2 m T and Td hourly on the grid, wet-bulb from them; 10/50/90th percentiles of members; period high/low.</td>
+<td>Two gradient-boosted regressors predict the correction (observed − model) from the member's own column, position,
+local hour and season ("M1 portable" of the v4 T/Td MOS). Experimental.</td></tr>
+<tr><td>Spread</td><td>Member agreement on the most likely type, T percentiles, sky range, PoP as a member fraction.</td>
+<td>With 4–6 members the 10th/90th percentiles are close to the coldest/warmest member.</td></tr>
+</table>
+<tr><td>Hazards<br><span class="small">gusts, wind, strong echoes, visibility</span></td>
+<td>Hourly ensemble-mean and 90th-percentile surface gust, mean 10 m wind, share of members with ≥ 40 and ≥ 50 dBZ,
+each member's ≥ 40 dBZ area, median visibility and the share of members under 1 and 1/4 mile
+(<code>hazards.npz</code>; feeds the gust, wind-chill, outage-risk, fog and paintball loops). Since 2026-12-22 also hail
+size, 2–5 km updraft helicity, lightning, cloud ceiling, skin temperature, smoke and each member's hourly rain (severe, hail,
+UH, lightning, flood, road-ice, flight and smoke loops).</td>
+<td>The models' own GUST (surface) and wind fields, no correction. Added 2026-12-22.</td></tr>
+</table>
+<h3>Loops</h3>
+<p>Each run makes animated GIFs (36 hourly frames, f01–f36). A loop is marked worth a look only when it passes its floor in the LocalRAB box;
+a web page can show the hazard loops (ice, sleet, gust, wind chill, outage, winter total, freezing line, paintball, heat,
+fog, severe, storm paths, hail, rotating storms, lightning, heavy rain, road ice, fire weather, flight categories, smoke) only on those runs; the jet loop always. The run page lists every loop made.</p>
+<p><b>Experimental (2026-12-22):</b> ice_acc, fog, eta, severe, hail, hailpaint, uh, lightning, flood, roadice, fire, flight, smoke and outage are titled "(experimental)": their rules have not been checked against observations, they use HRRR-only fields (2–3 members), or verification shows many false alarms. The others show the models' own fields as they are or NWS formulas. A tag comes off once a product has been verified.</p>
+<table><tr><th>Loop</th><th>What it shows</th><th>Worth a look when</th></tr>
+<tr><td>combo.gif</td><td>precip type over cloud cover with spotter reports</td><td>always</td></tr>
+<tr><td>rain_acc.gif</td><td>precipitation so far (liquid; snow and ice melted)</td><td>≥ 0.10 in</td></tr>
+<tr><td>snow_acc.gif</td><td>accumulating snow so far (sums <code>snow1h</code>)</td><td>≥ 0.1 in</td></tr>
+<tr><td>ice_acc.gif</td><td>radial ice accretion so far (sums <code>ice1h</code>; the ice-map method: 0.6 × freezing-rain liquid where 2 m T ≤ 32 °F)</td><td>≥ 0.02 in</td></tr>
+<tr><td>sleet_acc.gif</td><td>sleet depth so far ≈ 2 × the sleet liquid (sums <code>sleet1h</code>; no melting)</td><td>≥ 0.1 in</td></tr>
+<tr><td>gust.gif</td><td>ensemble-mean peak gust each hour (mph)</td><td>≥ 45 mph</td></tr>
+<tr><td>wchill.gif</td><td>NWS wind chill from LocalRAB-T temperature and mean 10 m wind, where ≤ 40 °F</td><td>≤ 15 °F</td></tr>
+<tr><td>instab.gif</td><td>surface CAPE, strong cap, elevated CAPE</td><td>CAPE ≥ 250 J/kg, or elevated ≥ 100 J/kg with snow</td></tr>
+<tr><td>jet.gif</td><td>jet stream: GFS 0.25° 250 mb wind speed (mph) and streamlines over the lower 48, newest GFS cycle
+not after the loop's first hour (~4 MB of NOMADS filter downloads a run)</td><td>≥ 150 mph within ~200 mi of the LocalRAB box</td></tr>
+<tr><td>outage.gif</td><td><b>Experimental</b> power-outage risk level 1–5 (below), with transmission lines</td><td>level ≥ 2</td></tr>
+<tr><td>winter_acc.gif</td><td>snow + sleet on the ground so far, with ice-accretion lines at 0.10 / 0.25 / 0.50 in</td><td>two or more of snow (≥ 0.1 in), sleet (≥ 0.1 in) and ice (≥ 0.02 in)</td></tr>
+<tr><td>freeze.gif</td><td>32 °F line (solid) and 28 °F line (dashed) from LocalRAB-T each hour; color = hours at or below 32 °F so far</td><td>≥ 24 h at or below freezing, or any freezing hour with a snow, sleet or ice loop sent</td></tr>
+<tr><td>paint.gif</td><td>paintball: each member's ≥ 40 dBZ composite-reflectivity area in its own color</td><td>≥ 30 % of members with ≥ 40 dBZ where CAPE ≥ 500 J/kg</td></tr>
+<tr><td>heat.gif</td><td>NWS heat index (Rothfusz with the NWS adjustments) from LocalRAB-T temperature and dewpoint, where ≥ 80 °F</td><td>≥ 105 °F</td></tr>
+<tr><td>fog.gif</td><td>share of members with surface visibility under 1 mile; dots where half or more are under 1/4 mile</td><td>≥ 40 % of members under 1/4 mile</td></tr>
+<tr><td>eta.gif</td><td>estimated storm paths: the main storm clusters (areas where ≥ 30 % of members have ≥ 40 dBZ composite reflectivity within ~6 km) followed hour to hour by motion matching (each cluster's area shifted up to ~90 km to where it best overlaps the next hour's storms; tracks that run into the same cluster merge), drawn as arrows with a Central-time marker at each hour inside a shaded cone of uncertainty (half-width = RMS distance from the track point to each member's own strong-echo center within ~75 km, at least 15 km, never narrowing along the track); gray = share of members with strong echoes that hour, black outline = storms, dot = where each tracked cluster is now; box = arrival at the [storm_path] towns (earliest within ~10 km); [storm_path] extra towns are drawn on this loop only. A cone and its path are hidden once their storms are over</td><td>storms reach the alert towns, and ≥ 30 % of members have strong echoes where CAPE ≥ 500 J/kg</td></tr>
+<tr><td>severe.gif</td><td>combined severe-storm level 1–3: the highest of damaging gusts with storms (gust p90 / mean ≥ 58 mph, mean ≥ 75 mph, only where ≥ 20 % of members have ≥ 40 dBZ), hail (≥ 30 % of members with 1 in+, ≥ 30 % / 60 % with 2 in+) and rotating storms (≥ 30 % / 60 % of members with 2–5 km updraft helicity ≥ 75 m²/s² within ~25 km; 3 = also a member ≥ 150)</td><td>level ≥ 1 over ≥ 4 grid points</td></tr>
+<tr><td>hail.gif</td><td>share of members with hail ≥ 1 in at the ground in the hour (HRRR/RRFS max hail size; RAP has none); dots where a member has 2 in+</td><td>≥ 30 % of members, or any member with 2 in+</td></tr>
+<tr><td>hailpaint.gif</td><td>hail paintball: each member's 1 in+ hail area in its own color</td><td>with hail.gif</td></tr>
+<tr><td>uh.gif</td><td>share of members with 2–5 km updraft helicity ≥ 75 m²/s² within ~25 km (supercells), with each member's tracks so far</td><td>≥ 30 % of members</td></tr>
+<tr><td>lightning.gif</td><td>share of members with lightning in the hour (HRRR/RRFS lightning threat, RAP lightning)</td><td>≥ 60 % of members</td></tr>
+<tr><td>flood.gif</td><td>share of members with ≥ 1 in in the hour; lines = ensemble-mean rain in the last 3 h (1 / 2 / 3 in). Not compared with flash-flood guidance yet: the free MRMS FLASH grids give observed-rain-to-guidance ratios, not the guidance itself</td><td>≥ 30 % of members, or a 3-h total ≥ 2 in</td></tr>
+<tr><td>roadice.gif</td><td>road ice: surface ≤ 32 °F (HRRR/RAP skin temperature, or the air temperature for bridges) with frost (1), any precipitation (2) or freezing rain ≥ 30 % (3)</td><td>level ≥ 2</td></tr>
+<tr><td>fire.gif</td><td>grassfire weather from LocalRAB-T humidity and mean gusts: elevated (RH ≤ 25 %, gusts ≥ 20 mph), critical (≤ 15 % / 25 mph), extreme (≤ 10 % / 35 mph); none where ≥ 20 % of members have rain. Fuel dryness is not included</td><td>critical or worse</td></tr>
+<tr><td>flight.gif</td><td>aviation flight categories from the median member ceiling (HRRR/RAP; RRFS skipped to save ~2.5 MB an hour) and median visibility</td><td>IFR or lower over ≥ 25 % of the box</td></tr>
+<tr><td>smoke.gif</td><td>HRRR/RAP near-surface smoke (8 m, µg/m³); made only when ≥ 12 µg/m³ somewhere in the box</td><td>≥ 35 µg/m³</td></tr></table>
+<p class="small">Severe, hail, UH, lightning, road-ice, flight and smoke loops (added 2026-12-22) use new HRRR/RAP/RRFS records in
+<code>hazards.npz</code>; a member without a record (RAP: no hail or UH; RRFS: no ceiling, skin temperature or smoke) just
+does not count. The models' own fields, not calibrated.</p>
+<h3>Power-outage risk (experimental, retuned 2026-12-23)</h3>
+<p>Each hour and grid point gets the highest of four levels. <b>Ice:</b> the Sperry-Piltz Ice Accumulation Index (SPIA, NWS Tulsa)
+from ice accreted so far and the hour's sustained wind, e.g. 0.25–0.50 in of ice is level 1 in light wind, 2 with 15–25 mph, 3 with
+25–35 mph, 4 above 35 mph; over 1.5 in is level 5. <b>Wind:</b> ensemble-mean gust 55 / 62 / 70 / 80 / 90 mph = level 1–5.
+<b>Storms:</b> level 1 where ≥ 40 % of members show ≥ 40 dBZ with CAPE ≥ 500 J/kg, level 2 at ≥ 60 % and ≥ 500 J/kg, level 3 at
+≥ 60 % and ≥ 1000 J/kg; or
+from the SPC Day 1/2 damaging-wind outlook issued before the cycle (15 / 30 / 45 % = level 1 / 2 / 3, one more inside the
+significant-wind hatching), whichever is higher. Replays use the SPC archive, so they see what forecasters had then.
+<b>Wet snow:</b> level 1 (2) with ≥ 4 in (8 in) of snow so far and a temperature of 30 °F or more. Level words say what each
+level was followed by in the 42-case check (typical share of a county's customers out, and how often it reached 5 %):
+1 <b>minor, a few scattered outages</b> (~0.6 %, 1 county in 6), 2 <b>some outages</b> (~0.9 %, 1 in 4),
+3 <b>many outages</b> (~1.9 %, 1 in 3), 4 <b>widespread outages</b> (~7 %, 6 in 10), 5 <b>severe, widespread</b> (never came up
+in the cases; from SPIA / the top gust step). The old SPIA durations (hours to weeks) were dropped: the records count customers
+out, not how long outages lasted.
+Brown lines are transmission lines (HIFLD, 100 kV and up; thick = 345 kV), and loops.json names the highest level in
+each utility's service area (HIFLD retail service territories, e.g. Oncor, CoServ, Grayson-Collin). Both layers come from the
+archived HIFLD Open data (the site closed in August 2025) and do not change the level.</p>
+<p><b>Check against real outages (2026-12-23).</b> LocalRAB was replayed from archived model data for 42 cases (30 of the worst
+outage days in the box in 2022–2024 and 12 quiet days; <code>calib/outage_calib.py</code>) and each county's highest level was
+compared with the highest share of its customers out in EAGLE-I (ORNL, 15-minute county records). The thresholds above were
+picked on the 2022–2023 cases and checked on the 2024 cases, which were not used to pick them
+(<code>calib/outage_drivers.py</code>, <code>calib/results/retune_2026-12-23.md</code>). A fix to how SPC outlooks are read, made the same day, changed none of these levels (<code>calib/results/rescore_spcfix_2026-12-23.md</code>). All 2898 county-cases:</p>
+<table><tr><th></th><th>before</th><th>after</th><th>held-out 2024 before</th><th>after</th></tr>
+<tr><td>median % out at level 0 / 1 / 2 / 3 / 4</td><td>0.06 / 0.71 / 1.49 / 2.15 / 6.57</td><td>0.07 / 0.59 / 0.92 / 1.87 / 6.75</td><td>0.05 / 1.02 / 2.02 / 2.48 / 2.03</td><td>0.06 / 1.16 / 1.28 / 2.19 / –</td></tr>
+<tr><td>counties with ≥ 5 % out caught at level ≥ 1</td><td>90 %</td><td>88 %</td><td>96 %</td><td>92 %</td></tr>
+<tr><td>caught at level ≥ 3</td><td>25 %</td><td>56 %</td><td>14 %</td><td>43 %</td></tr>
+<tr><td>level ≥ 1 flags with &lt; 1 % out</td><td>851 of 1833</td><td>778 of 1730</td><td>170 of 443</td><td>174 of 437</td></tr>
+<tr><td>wind-only flags (median % out)</td><td>565 (0.64)</td><td>20 (0.77)</td><td>180 (1.46)</td><td>12 (1.69)</td></tr></table>
+<p>Strong storms now reach level 3 much more often and wind-only false alarms are nearly gone, but about 45 % of level 1+
+flags are still followed by less than 1 % of customers out, and 42 cases is a small sample (only one real ice storm), so the
+tag stays. The ensemble-mean gust smooths out thunderstorm gusts, and the ice part was not retuned. Not a utility forecast.</p>
+<p class="small">Planned (see <code>EXPANSION.md</code>): LocalRAB-FG (calibrated fog/visibility; the fog loop now shows the raw models), LocalRAB-WG (calibrated gusts), LocalRAB-HT (heat/WBGT).</p></section>
+
+<section id="bulletin"><h2>Text bulletins</h2>
+<p>One per town, MOS/NBM-text style, 12 hours per block, each hour in UTC and in Central time. Files: <code>bulletins/KGYI.txt</code> …, <code>bulletins/all.txt</code>.</p>
+<table><tr><th>Row</th><th>Meaning</th></tr>
+<tr><td>UTC, CT, FHR</td><td>valid hour in UTC (24-hour, <code>21Z</code>), the same hour in Central time (12-hour, <code>3P</code> = 3 PM, <code>12A</code> = midnight; CST/CDT as in the header line) and hours after the cycle</td></tr>
+<tr><td>TMP, DPT, TWB</td><td>LocalRAB-T temperature, dewpoint, wet-bulb (°F, ensemble mean)</td></tr>
+<tr><td>T10, T90</td><td>10th and 90th percentile of the members' LocalRAB-T temperature</td></tr>
+<tr><td>SKY, CLD</td><td>mean total cloud (%) and sky words CL/FW/SC/BK/OV (oktas: &lt;0.5, &lt;2.5, &lt;4.5, &lt;7.5, else)</td></tr>
+<tr><td>P01</td><td>chance of ≥ 0.004 in (0.1 mm) in the hour (% of members)</td></tr>
+<tr><td>QPF</td><td>ensemble-mean precipitation in the hour (inches; .05 = 0.05 in)</td></tr>
+<tr><td>PRA, PSN, PPL, PZR</td><td>chance of rain, snow, sleet, freezing rain <i>if</i> it precipitates (%)</td></tr>
+<tr><td>PIC</td><td>chance of sleet or freezing rain falling in the hour (%; = P01 × (PPL + PZR))</td></tr>
+<tr><td>TYP, AGR</td><td>most likely type when P01 ≥ 10 % (RA, SN, PL, ZR), and % of wet members agreeing on it</td></tr>
+</table></section>
+
+<section id="grids"><h2>Gridded output (NetCDF)</h2>
+<p><code>output/netcdf/localrab.YYYYMMDD.tHHz.nc</code>, NetCDF-3, CF-1.6 attributes, dims <code>time × y × x</code> with 2-D
+<code>lat</code>/<code>lon</code>. <code>time</code> is hours since the cycle; <code>forecast_period</code> is fHH. A re-run of a
+cycle replaces its file. Size ~11 MB. Units in the NetCDF are metric (mm, °C), as the CF convention expects;
+every page, map and bulletin shows US units (inches, °F, miles). <b>Retention:</b> newest 8 cycles (2 days); all but the newest are gzipped (~3 MB, <code>.nc.gz</code>).</p>
+<table><tr><th>Variable</th><th>Type</th><th>Meaning</th></tr>
+<tr><td>pop1h</td><td>int8 %</td><td>chance of ≥ 0.004 in (0.1 mm) in the hour</td></tr>
+<tr><td>ptype_prob_rain/snow/sleet/fzra</td><td>int8 %</td><td>LocalRAB-PT probability if precipitation falls (−1 where no member is wet)</td></tr>
+<tr><td>ptype_most_likely</td><td>int8</td><td>0 none, 1 rain, 2 snow, 3 sleet, 4 freezing rain</td></tr>
+<tr><td>ptype_member_agreement</td><td>int8 %</td><td>wet members agreeing with the most likely type</td></tr>
+<tr><td>qpf1h</td><td>int16 × 0.01 mm</td><td>ensemble-mean 1-h precipitation</td></tr>
+<tr><td>snow1h</td><td>int16 × 0.001 in</td><td>LocalRAB-PT accumulating snow in the hour (sums to the snow map)</td></tr>
+<tr><td>ice1h</td><td>int16 × 0.001 in</td><td>radial ice accretion in the hour (simplified FRAM; sums to the ice map). Added 2026-12-22</td></tr>
+<tr><td>gust, gust_p90</td><td>int16 × 0.01 m/s</td><td>ensemble-mean and 90th-percentile surface gust (× 2.237 = mph). Added 2026-12-22</td></tr>
+<tr><td>sleet1h</td><td>int16 × 0.001 in</td><td>sleet liquid equivalent in the hour (precipitation × sleet chance). Added 2026-12-22</td></tr>
+<tr><td>cloud_cover</td><td>int8 %</td><td>LocalRAB-SKY ensemble-mean total cloud</td></tr>
+<tr><td>t2m_corrected, d2m_corrected</td><td>int16 × 0.01 °C</td><td>LocalRAB-T ensemble mean</td></tr>
+<tr><td>t2m_corrected_p10/p90</td><td>int16 × 0.01 °C</td><td>LocalRAB-T member percentiles</td></tr></table>
+<pre>import numpy as np; from scipy.io import netcdf_file
+f = netcdf_file("localrab.20261214.t18z.nc", mmap=False)
+t = f.variables["t2m_corrected"]; tc = t[:] * t.scale_factor   # deg C (fill -32768)</pre></section>
+
+<section id="versions"><h2>Versions</h2>
+<table><tr><th>Product</th><th>Version</th><th>Status</th><th>Notes</th></tr>
+<tr><td>LocalRAB-PT</td><td>v1.0</td><td>retired</td><td>NTRAB-PT v1: soundings-trained, balanced class weights</td></tr>
+<tr><td>LocalRAB-PT</td><td><b>v2.0</b></td><td>operational since 2026-12-14</td><td>MOS-style retrain on HRRR f01 at ~290 stations; LOSO Brier 0.131</td></tr>
+<tr><td>LocalRAB-PT</td><td>v4.0</td><td>candidate, parallel run planned</td><td>28 features (+ type flags, profile, PRATE, REFC, LocalRAB-T): LOSO Brier 0.124 (v3 0.127); needs HRRR pressure-level downloads</td></tr>
+<tr><td>LocalRAB-SKY</td><td>v1.0</td><td>operational</td><td>models' own cloud, ensemble mean</td></tr>
+<tr><td>LocalRAB-T</td><td>v1.0</td><td>experimental</td><td>v4 T/Td MOS model M1</td></tr></table>
+<p class="small">Change log and implementation notes: <code>CHANGELOG.md</code>. A candidate runs beside production in "para"
+mode (separate output folder, scored by the same verification) before it replaces anything.</p></section>
+
+<section id="verification"><h2>Verification</h2>
+<h3>Training (leave-one-season-out, 2014–2026 winters)</h3>
+<ul>
+<li>LocalRAB-PT 4-class Brier, all HRRR station-hours with a reported type: v2.0 0.131, v3 0.127, v4.0 0.124.
+Near freezing (observed 31–37 °F) v4.0: Brier 0.305, freezing-rain POD 0.51, FAR 0.56.</li>
+<li>LocalRAB-T vs raw HRRR f01 (°F MAE): T 1.46 → 1.36, Td 1.81 → 1.67, Tw 1.16 → 1.09; in precipitation at 28–38 °F,
+Tw 0.96 → 0.87 and the Tw bias +0.25 → +0.03.</li></ul>
+<h3>Case: 14 December 2026 (snow/rain event, scored after the fact)</h3>
+<p>Station-hour 4-class Brier against METAR types: v4.0 0.206, v2.0 0.208, v3 0.210, v1.0 0.281; the HRRR's own
+precipitation-type flags 0.244. The HRRR was 2–4 °F (1–2 °C) too warm at 900–850 mb against the 12Z FWD sounding.
+One event only, so this doesn't rank the versions. Code and data: a one-off scoring script (not included).</p>
+<h3>Routine (live)</h3>
+<p>After every run, <code>verify.py</code> pairs each saved forecast with the METAR at the town's ASOS and scores by stream
+(production/para), version and lead time: T MAE and bias (raw and LocalRAB-T), PoP Brier, type Brier, accuracy and
+POD/FAR per type, low/middle cloud vs the ASOS sky. Running summary: <a href="../verify/index.html">verification page</a>
+(on a run page: <code>output/verify/index.html</code>).</p></section>
+
+<section id="weaknesses"><h2>Known weaknesses</h2>
+<ul>
+<li><b>No sleet skill.</b> Sleet POD is 0.00–0.02 in every version; sleet is usually called snow or freezing rain.
+Treat PPL as "some ice possible", not a sleet forecast.</li>
+<li><b>Deep warm-nose freezing rain is missed</b> (February 2021 "Uri", January 2024). Those hours were 18–25 °F at the
+surface; the error is aloft (the HRRR's warm nose too weak or shallow), so neither the classifier nor LocalRAB-T fixes it.
+v4.0 only raises fzra POD in those cases from 0.08 to 0.15.</li>
+<li>Trained on HRRR f01 only. Later lead times and the RAP/RRFS members are assumed, not proven, to behave the same;
+RRFS in particular may need its own calibration (failover mode).</li>
+<li>LocalRAB-SKY is uncorrected model cloud. Models carry thin cirrus that ASOS cannot see (ceilometers reach ~12,000 ft).</li>
+<li>Small ensemble (4–6 members): probabilities are coarse (steps of 17–25 %) and percentiles are near the extremes.</li>
+<li>Town values come from the nearest grid point to the town center, not the airport.</li>
+<li>Hourly precipitation thresholds (0.004 in, 0.1 mm) and the "wet member" rule make light drizzle hard to catch.</li>
+</ul></section>
+
+<section id="files"><h2>Files</h2>
+<table><tr><th>Path (under the output folder (<code>localrab.toml</code> [output] dir))</th><th>Content</th></tr>
+<tr><td>latest/index.html</td><td>the newest run's page, maps and GIFs</td></tr>
+<tr><td>latest/summary.json</td><td>town values, cycle block, product versions, hourly guidance per town</td></tr>
+<tr><td>latest/bulletins/</td><td>text bulletins</td></tr>
+<tr><td>netcdf/</td><td>gridded output per cycle</td></tr>
+<tr><td>fcstlog/</td><td>forecast logs: every member at the towns and a coarse grid (kept)</td></tr>
+<tr><td>verify/</td><td>verification page, scores, matched pairs</td></tr>
+<tr><td>para/</td><td>parallel run (same layout), when enabled</td></tr></table>
+<p class="small">Code: the LocalRAB folder (run.py, guidance.py, targets/, verify.py).</p></section>
+</main></body></html>

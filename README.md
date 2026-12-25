@@ -1,0 +1,173 @@
+# LocalRAB
+
+> [!IMPORTANT]
+> **Built with AI.** Anthropic's Claude wrote much of LocalRAB's code and documentation. Expect bugs, and check
+> anything that matters to you.
+
+> [!WARNING]
+> **Extremely experimental. Not an official forecast.** LocalRAB is a hobby project. Its statistical models were trained
+> on Texas / Oklahoma / Arkansas / Louisiana data and have never been checked anywhere else. The *input* data are real
+> NOAA model output and real observations, but everything LocalRAB computes from them is unofficial.
+> Never use it for decisions about safety, property or travel: use the
+> [National Weather Service](https://www.weather.gov/) and your local officials. See [DISCLAIMER.md](DISCLAIMER.md).
+
+**A do-it-yourself, extremely experimental ensemble weather guidance system for one box of the US.**
+
+LocalRAB (Local Rapid Analysis & Blend) runs for any box you pick in the lower 48 states. It grew out of NTRAB
+(North Texas Rapid Analysis & Blend), a private setup for one area, made configurable so you can run it for yours. Four times a day it takes a small
+time-lagged ensemble of NOAA's high-resolution models (HRRR, RAP and RRFS, about six members) on the HRRR's 3 km grid, cut to your box, and makes:
+
+- maps and a web page: simulated radar colored by precipitation type, chance of snow / sleet / freezing rain,
+  snow and ice totals, temperature, wind chill, cloud cover, current MRMS precip type and ASOS reports;
+- up to 25 animated loops (rain and snow totals, ice, gusts, wind chill, heat index, fog, hail, rotating storms,
+  lightning, severe and fire-weather levels, road ice, flooding rain, flight categories, smoke, storm paths,
+  a power-outage risk index, the jet stream, ...);
+- MOS-style text bulletins for your towns, one NetCDF file per cycle, and a running verification page that scores
+  past forecasts against airport (ASOS) observations.
+
+| Wind gusts, starter North Texas area | Jet stream with your area boxed |
+|---|---|
+| ![Animated map of forecast wind gusts over North Texas](docs/img/sample_gust.gif) | ![Animated map of the jet stream over the US](docs/img/sample_jet.gif) |
+
+*Two loops from a 12-hour test run, 25 December 2026, 12Z.*
+
+## Quick start (5 steps)
+
+You need Linux or macOS, Python 3.9 to 3.13, about 1.5 GB of disk (the Python packages are ~700 MB) and an
+internet connection. Windows: use WSL.
+
+1. **Download** it and go into the folder:
+   ```bash
+   git clone https://github.com/Casondoesstuuffz/localrab.git
+   ```
+   ```bash
+   cd localrab
+   ```
+   No git? Use **Code → Download ZIP** on the GitHub page, unzip it and open that folder in a terminal.
+2. **Pick your area:** open `localrab.toml` and set `[area]` (`top`, `bottom`, `left`, `right`, `timezone`,
+   `primary_town`) and your `[[towns]]` (name, lat, lon, optional `asos`). The starter file is the original
+   North Texas box. See "Changing the area" below.
+3. **Set up:** `./setup.sh` makes `.venv/`, installs pinned packages, cuts the county/state outlines for your box,
+   finds ASOS and balloon stations, and makes a 3-hour test run on a tiny box around your primary town
+   (a few minutes; output in `output-test/`).
+4. **Run once:** `./localrab.sh`. A full 36-hour run takes ~5-20 minutes depending on the box and the machine.
+   Open `output/latest/index.html` in a browser.
+5. **Schedule it:** `.venv/bin/python tools/schedule.py --write` prints a cron line and writes systemd units that run
+   once per cycle (02:05, 08:05, 14:05, 20:05 UTC by default). Install them as shown below.
+
+Optional: `./setup.sh --no-test --grid` adds power lines and utility areas to the outage loop (needs ~100 MB once),
+and `[public_page] enabled = true` plus `.venv/bin/python public_page.py` serves the newest run on a small,
+read-only web page.
+
+## Changing the area
+
+Everything area-specific is in `localrab.toml`. After editing `[area]` or `[[towns]]`:
+
+```bash
+.venv/bin/python localrab_config.py
+```
+```bash
+./localrab.sh --prepare
+```
+
+The first checks the file: the box must be inside the HRRR CONUS grid (the lower 48 states, a little of
+Canada and Mexico; not Alaska, Hawaii or Puerto Rico), towns must be inside the box, loop names must exist.
+The second re-cuts the map outlines (`geo/counties.json`, `geo/states.json`, from the national Census files in
+`geo/national/`) and finds stations (`geo/stations.json`). `localrab.sh` also re-cuts the maps by itself when it sees
+the box changed.
+
+Tips:
+- **Size:** the original box is 3.2° x 4.5° (~170,000 km², ~350 x 500 km). Up to ~400,000 km² works;
+  the checker refuses boxes over ~1,500,000 km². HRRR and RAP are cut on NOAA's server, so their downloads grow
+  with the box; the RRFS member is read as full-CONUS records (~100-200 MB per run whatever the box).
+- **Terrain:** the precip-type model uses temperatures at 925, 850 and 700 mb and assumes those levels are above
+  the ground. That holds in the plains and the east, not in the high West (e.g. Denver, Salt Lake City), where
+  the precip-type product will be wrong.
+- **Towns:** a handful (5-15) works best; each gets a bulletin, a timeline and a map label. `asos` is the
+  ICAO id of the nearest airport station (`KDAL`); leave it out and `tools/find_stations.py` picks the nearest
+  one within 25 km.
+- **Time zone:** `[area] timezone` is an IANA name (`America/New_York`, `America/Denver`, ...). Times are shown
+  in it next to UTC. LocalRAB cycles keep their UTC names (00/06/12/18Z).
+- **Loops:** `[loops] enabled = ["all"]` or a list; `disabled = [...]` removes some. Switched-off loops are skipped
+  before any frame is drawn; `jet` off also saves its ~4 MB GFS download.
+- **Storm paths:** `[storm_path]` picks the towns with arrival times on the storm-path loop and the towns that
+  mark it "worth a look".
+- **Output:** `[output] dir` (relative or absolute), `hours` (default 36) and `keep_days`.
+
+## Running it on a schedule
+
+`tools/schedule.py --write` writes `systemd/localrab.service` and `systemd/localrab.timer` (and
+`localrab-public.service` if the public page is on). As a user service, no root needed:
+
+```bash
+mkdir -p ~/.config/systemd/user && cp systemd/localrab* ~/.config/systemd/user/
+```
+```bash
+systemctl --user daemon-reload && systemctl --user enable --now localrab.timer
+```
+```bash
+loginctl enable-linger "$USER"
+```
+
+The last line keeps user timers running when you are logged out. Or use cron (times are UTC; `CRON_TZ=UTC`
+works with cronie, otherwise convert to local time):
+
+```
+CRON_TZ=UTC
+5 2,8,14,20 * * * /path/to/localrab/localrab.sh >/dev/null 2>&1
+```
+
+A cycle's model data is usually complete ~2 hours after the cycle; `[schedule] start_after_minutes` moves the
+start. Logs: `output/run.log`, `verify.log`, `housekeep.log`.
+
+## What is in the folder
+
+| Path | What |
+|---|---|
+| `localrab.toml` | all settings |
+| `localrab_config.py` | reads `localrab.toml` for every module; `python localrab_config.py` checks it |
+| `localrab.sh` | one full run: `run.py`, `combo.py`, `loops.py`, `verify.py`, `housekeep.py` |
+| `run.py`, `sources.py` | finds the newest model runs, downloads the box, builds the ensemble, makes the maps and page |
+| `targets/` | products: precip type (LocalRAB-PT), clouds (LocalRAB-SKY), MOS-corrected temperature (LocalRAB-T), instability, hazards |
+| `guidance.py` | cycles and lead times, bulletins, the NetCDF file, product versions |
+| `loops.py`, `combo.py`, `jet.py`, `spc.py`, `maps.py` | loops and maps; SPC outlooks for the severe and outage indexes |
+| `verify.py`, `fcstlog.py` | forecast logs and verification against ASOS |
+| `housekeep.py` | compacts old output (never deletes anything without an identical copy) |
+| `model/` | trained models (scikit-learn 1.6.1 pickles; only load pickles you trust) |
+| `geo/` | map outlines (`national/` = whole US), stations, optional grid layers |
+| `tools/` | `make_geo.py`, `find_stations.py`, `fetch_grid.py`, `schedule.py` |
+| `public_page.py` | optional read-only web page |
+| `docs/index.html` | method description of the original North Texas setup (copied into each run as `docs.html`) |
+
+Not included from the original: training code and data, the outage calibration data, replays, a private
+report app and anything tied to one household (home feeds, phone alerts, chat notifications).
+
+## Data sources and their terms
+
+Full list with every source's terms, the credit it needs, and the Python package licenses: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+| Data | From | Terms |
+|---|---|---|
+| HRRR, RAP, RRFS, GFS model output | NOAA/NCEP via [NOMADS](https://nomads.ncep.noaa.gov/) | US government work, public domain. NOMADS limits heavy use: don't run more often than the cycles, keep the default delays. |
+| MRMS precipitation type | NOAA/NCEP [MRMS](https://mrms.ncep.noaa.gov/) | public domain |
+| SPC convective outlooks | NOAA [Storm Prediction Center](https://www.spc.noaa.gov/) | public domain |
+| ASOS observations, upper-air soundings, station lists | [Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) (Iowa State University), from NOAA/FAA/NWS data | free to use; IEM asks for attribution and reasonable request rates |
+| County and state outlines | US Census Bureau cartographic boundary files, 2024, 1:20M | public domain |
+| Transmission lines, utility service territories (optional) | HIFLD Open archive, mirrored by SeerAI on [Source Cooperative](https://source.coop/seerai/hifld) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); cite "SeerAI, Inc. (2025). HIFLD Archive." `tools/fetch_grid.py` cuts and thins it. Data mostly 2020-2024. |
+| Power-outage history (not included) | ORNL [EAGLE-I](https://www.eagle-i.doe.gov/), published on figshare | used only to roughly tune the outage index in the original; see that dataset's own license |
+
+The trained models (`model/`) were fitted to IEM ASOS/RAOB archives and NOAA HRRR forecasts for TX/OK/AR/LA.
+
+## Troubleshooting
+
+- `ERROR: area ... outside the HRRR CONUS grid`: move or shrink the box.
+- No members found: NOMADS was slow or a run was late. The next scheduled run catches up; `output/run.log` says
+  which member was missing. If HRRR goes missing for two runs in a row, LocalRAB switches to RRFS members.
+- `eccodes` import errors: re-run `./setup.sh`; the `eccodeslib` wheel carries the library on Linux x86-64 / arm64
+  and macOS.
+- A loop is missing: it was switched off, nothing passed its floor (some loops are only made when relevant), or
+  its input is not in the models; `output/run.log` lists every loop with its peak.
+
+## License
+
+Code and trained models: MIT (see `LICENSE`). Data and Python packages keep their own terms: see [THIRD_PARTY.md](THIRD_PARTY.md).
