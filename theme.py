@@ -32,6 +32,7 @@ EXTRA_CSS = ""           # any other CSS for the page
 
 # ---- maps and loops -----------------------------------------------------------------------------
 MAP_FRAME = None         # "#ffffff"    "#1a212b"    the border around a map
+MAP_LINE = None          # none         none         a thin line around the outer edge of every map and loop, e.g. "#8a8f98"
 MAP_FRAME_TEXT = None    # "#000000"    "#e6ebf2"    titles and scale labels, on the border
 MAP_AREA = None          # "#ffffff"    "#eef2f6"    the map itself where nothing is drawn; keep it light
 MAP_COUNTIES = None      # "#9aa3ad"    "#9aa3ad"    county lines

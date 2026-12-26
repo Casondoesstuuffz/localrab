@@ -109,6 +109,7 @@ made-up data and shows the name and colors of every color scale you can change. 
 already made keep their old look.
 
 - [`theme.py`](../theme.py) also has settings for page colors, fonts, map borders and extra CSS, each with a comment.
+- `MAP_LINE` draws a thin line around every map and loop, which helps black or dark maps stand out on a dark page.
 - A mistake in [`theme.py`](../theme.py) never stops a forecast. The bad setting is ignored.
 - With color scales, keep low and high values easy to tell apart, also for people who are color-blind.
 - The method page ([`docs/index.html`](index.html)) keeps its own look.

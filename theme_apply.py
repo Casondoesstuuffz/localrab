@@ -20,10 +20,10 @@ PROBLEMS = []
 
 LIGHT = dict(ACCENT="#1d3b6e", HEADER_TEXT="#ffffff", BACKGROUND="#f4f6f9", CARD="#ffffff", TEXT="#1d2430", MUTED="#666666",
              HEADING="#1d3b6e", LINK=None, BORDER="#e3e7ee",
-             MAP_FRAME="#ffffff", MAP_FRAME_TEXT="#000000", MAP_AREA="#ffffff", MAP_COUNTIES="#9aa3ad", MAP_STATES="#30343a")
+             MAP_LINE=None, MAP_FRAME="#ffffff", MAP_FRAME_TEXT="#000000", MAP_AREA="#ffffff", MAP_COUNTIES="#9aa3ad", MAP_STATES="#30343a")
 DARK = dict(ACCENT="#16305c", HEADER_TEXT="#ffffff", BACKGROUND="#0f141b", CARD="#1a212b", TEXT="#e6ebf2", MUTED="#a3afbf",
             HEADING="#9cc3ff", LINK="#8ab8ff", BORDER="#303a47",
-            MAP_FRAME="#1a212b", MAP_FRAME_TEXT="#e6ebf2", MAP_AREA="#eef2f6", MAP_COUNTIES="#9aa3ad", MAP_STATES="#30343a")
+            MAP_LINE=None, MAP_FRAME="#1a212b", MAP_FRAME_TEXT="#e6ebf2", MAP_AREA="#eef2f6", MAP_COUNTIES="#9aa3ad", MAP_STATES="#30343a")
 TEXTS = ("SITE_NAME", "TAGLINE", "LOGO", "MAP_BRAND", "FONT", "MAP_FONT", "EXTRA_CSS")
 HOME = C.HOME                            # drawn bold on the preview maps
 LOGO_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml",
@@ -108,7 +108,7 @@ MAP_INK = "#000000"                         # labels on the map itself (they sit
 MAP_FRAME_TEXT = T["MAP_FRAME_TEXT"]
 MAP_SUBTITLE = "#555" if MAP_FRAME_TEXT == LIGHT["MAP_FRAME_TEXT"] else MAP_FRAME_TEXT
 # colors the GIF palettes must keep; empty with the normal look, so the normal GIFs don't change
-GIF_COLORS = [T[k] for k in ("MAP_FRAME", "MAP_FRAME_TEXT", "MAP_AREA", "MAP_COUNTIES", "MAP_STATES") if T[k] != LIGHT[k]]
+GIF_COLORS = [T[k] for k in ("MAP_FRAME", "MAP_FRAME_TEXT", "MAP_AREA", "MAP_COUNTIES", "MAP_STATES", "MAP_LINE") if T[k] != LIGHT[k]]
 SCALE_USED = {}                             # scale name -> colors in use (for the preview)
 
 
@@ -131,6 +131,49 @@ def apply_maps():
         elif not any(p.startswith("MAP_FONT") for p in PROBLEMS):
             PROBLEMS.append(f"MAP_FONT: {T['MAP_FONT']!r} is not installed on this computer")
     mpl.rcParams.update(rc)
+    if T["MAP_LINE"]:
+        edge_line()
+
+
+def edge_line():
+    """MAP_LINE around the outer edge of every PNG that matplotlib saves; the loops are made from those PNGs."""
+    import functools
+    import io
+    from matplotlib.figure import Figure
+    if getattr(Figure.savefig, "edge_line", False):
+        return                              # already on
+    plain = Figure.savefig
+
+    @functools.wraps(plain)
+    def savefig(self, fname, *a, **k):
+        plain(self, fname, *a, **k)
+        try:
+            from PIL import Image, ImageDraw
+            buf = isinstance(fname, io.BytesIO)
+            if not buf and not str(fname).lower().endswith(".png"):
+                return
+            im = Image.open(io.BytesIO(fname.getvalue()) if buf else fname)
+            if im.format != "PNG":
+                return
+            dpi, im = im.info.get("dpi"), im.convert("RGB")
+            w = max(1, round((dpi[0] if dpi else 100) / 30))        # same thickness at every image size
+            ImageDraw.Draw(im).rectangle([0, 0, im.width - 1, im.height - 1], outline=T["MAP_LINE"], width=w)
+            new = io.BytesIO()
+            im.save(new, "PNG", **({"dpi": dpi} if dpi else {}))
+            if buf:
+                fname.seek(0)
+                fname.truncate()
+                fname.write(new.getvalue())
+            else:
+                with open(fname, "wb") as f:
+                    f.write(new.getvalue())
+        except Exception as e:              # the image is already saved without the line
+            msg = f"MAP_LINE: could not draw the line: {type(e).__name__}: {e}"
+            if msg not in PROBLEMS:
+                PROBLEMS.append(msg)
+                print("theme:", msg)
+    savefig.edge_line = True
+    Figure.savefig = savefig
 
 
 def brand(ax):
