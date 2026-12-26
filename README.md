@@ -13,6 +13,8 @@
 
 **A do-it-yourself, extremely experimental ensemble weather guidance system for one box of the US.**
 
+Website: [casondoesstuuffz.github.io/localrab](https://casondoesstuuffz.github.io/localrab/), a quick tour with pictures.
+
 LocalRAB (Local Rapid Analysis & Blend) runs for any box you pick in the lower 48 states. It grew out of NTRAB
 (North Texas Rapid Analysis & Blend), a private setup for one area, made configurable so you can run it for yours.
 Four times a day it takes a small time-lagged ensemble of NOAA's high-resolution models ([HRRR](https://www.nco.ncep.noaa.gov/pmb/products/hrrr/),
@@ -31,7 +33,7 @@ five members) on the HRRR's 3 km grid, cut to your box, and makes:
 |---|---|
 | ![Animated map of forecast wind gusts over North Texas](docs/img/sample_gust.gif) | ![Animated map of the jet stream over the US](docs/img/sample_jet.gif) |
 
-*Two loops from a 12-hour test run, 25 December 2026, 12Z.*
+*Two loops from a 12-hour test run, December 25, 2026, 12Z.*
 
 **New here?** [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md) explains step by step what LocalRAB does with NOAA's forecasts, and what it is bad at.
 

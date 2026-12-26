@@ -9,7 +9,7 @@ Aug 2025) as mirrored by SeerAI on Source Cooperative, released under CC BY 4.0:
 Changes made: cut to the box (+0.3 degree), polygons thinned to ~500 m vertex spacing, columns dropped.
 The data are mostly 2020-2024 and may be out of date. Distribution lines are not public and not included.
 
-Needs pyarrow (pip install -r requirements-grid.txt) and downloads ~100 MB once (deleted afterwards).
+Needs pyarrow (pip install -r requirements-grid.txt) and downloads ~100 MB once (deleted afterward).
 Without these files the outage loop still runs; it just draws no power lines and names no utilities.
 """
 import json
