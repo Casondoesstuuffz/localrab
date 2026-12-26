@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocalRAB</title>
+<meta name="description" content="LocalRAB makes experimental weather maps and loops for any area you pick in the lower 48 states, from NOAA's public model data. Free, open source, and not an official forecast.">
+<meta property="og:title" content="LocalRAB: your own experimental weather maps">
+<meta property="og:description" content="Pick an area in the lower 48. LocalRAB blends NOAA's public forecasts into maps, loops and town bulletins on your own computer. Not an official forecast.">
+<meta property="og:image" content="https://casondoesstuuffz.github.io/localrab/img/jet.png">
+<meta property="og:url" content="https://casondoesstuuffz.github.io/localrab/">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Cpath d='M4 22c6-14 18-14 24-6' fill='none' stroke='%2358d3c4' stroke-width='5'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--ink:#f3f4f6;--mu:#a4a9b2;--ln:#2a2c31;--teal:#58d3c4;--link:#7cc0ff;--rain:#43a047;--snow:#4aa3ff;--sleet:#ff9a3d;--ice:#ff5fa0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:#000;color:var(--ink);font:17px/1.55 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding-inline:max(20px,4vw)}
+section{padding-block:clamp(44px,6vw,84px);border-top:1px solid var(--ln)}
+h1{font-size:clamp(36px,5vw,56px);line-height:1.05;letter-spacing:-.03em;font-weight:750;margin:0 0 18px;text-wrap:balance}
+h2{font-size:clamp(27px,3.4vw,38px);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:0 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 4px}
+p{margin:0 0 16px;max-width:66ch}
+a{color:var(--link);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+img{max-width:100%;height:auto;display:block}
+code{font:.9em ui-monospace,Menlo,Consolas,monospace}
+.mu{color:var(--mu)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;padding-block:14px}
+nav b{font-size:20px;letter-spacing:-.02em;margin-right:auto}
+nav a{color:var(--ink);text-decoration:none;padding:9px 0;font-size:16px}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,60px);align-items:center;padding-block:clamp(22px,4vw,56px) clamp(40px,5vw,72px)}
+.hero p{font-size:19px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.go a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:6px;font-weight:650;text-decoration:none;border:1px solid #6b7078;color:var(--ink)}
+.go a.p{background:var(--teal);border-color:var(--teal);color:#00201c}
+.warn{background:#ffd54a;color:#1a1400;padding-block:14px}.warn p{margin:0;max-width:none;font-size:16px}.warn a{color:#1a1400;font-weight:650}
+figure{margin:0}figcaption{color:var(--mu);font-size:15px;margin-top:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:30px;align-items:start}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;margin:38px 0 0}
+dt{font-weight:650;font-size:19px}dd{margin:2px 0 0;color:var(--mu);max-width:56ch}
+.lab{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(28px,5vw,70px);margin-top:30px;align-items:start}
+.m{display:grid;grid-template-columns:152px minmax(0,1fr) 62px;gap:6px 14px;align-items:center;min-height:56px;border-bottom:1px solid var(--ln)}
+.m label:first-child{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+input{accent-color:var(--snow)}input[type=checkbox]{width:20px;height:20px;flex:none}input[type=range]{width:100%;height:44px;margin:0}
+.m output{text-align:right;font-variant-numeric:tabular-nums}.m.off output,.m.off input[type=range]{opacity:.35}
+.r{margin-bottom:22px}.r div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.r b{font-size:36px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:#1b1d21;margin-top:6px}.bar i{display:block;height:100%;background:var(--teal)}.bar i.s{background:var(--snow)}
+ol{list-style:none;counter-reset:s;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+ol li{border-top:4px solid var(--teal);padding-top:14px;color:var(--mu)}ol h3{color:var(--ink)}
+.types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:30px 0 0;gap:0}
+.types div{padding:18px;color:#000;min-height:128px}.types b{display:block;font-size:21px}
+ul{padding-left:20px;margin:18px 0 0}li{margin-bottom:10px;max-width:70ch}ol li{margin:0}
+pre{margin:0 0 16px;padding:18px;background:#101114;border:1px solid var(--ln);overflow-x:auto;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,64px)}
+button{font:600 16px/1 inherit;font-family:inherit;color:var(--ink);background:#000;border:1px solid #6b7078;border-radius:6px;min-height:44px;padding:0 18px;cursor:pointer}
+footer{border-top:1px solid var(--ln);padding-block:30px 48px;color:var(--mu);font-size:15px}
+@media(max-width:820px){.hero,.lab,.two,dl{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}ol,.types{grid-template-columns:repeat(2,minmax(0,1fr))}nav b{width:100%}nav{column-gap:18px}}
+@media(max-width:460px){nav{column-gap:14px}nav a{font-size:15px}.m{grid-template-columns:124px minmax(0,1fr) 50px;gap:6px 8px;font-size:15px}ol{grid-template-columns:minmax(0,1fr)}.types div{padding:14px;font-size:15px}}
+</style>
+</head>
+<body>
+<header class="in">
+<nav aria-label="Main"><b>LocalRAB</b><a href="#maps">Maps</a><a href="#how">How it works</a><a href="#limits">Limits</a><a href="#start">Get started</a><a href="https://github.com/Casondoesstuuffz/localrab">GitHub</a></nav>
+<div class="hero">
+<div>
+<h1>Make weather maps for your own corner of the country</h1>
+<p>Pick any area in the lower 48 states. LocalRAB blends several of NOAA's public forecasts and draws maps, animated loops and town-by-town bulletins, on your own computer.</p>
+<p class="mu">Free and open source. No account, API key or graphics card needed.</p>
+<div class="go"><a class="p" href="#start">Get started</a><a href="https://github.com/Casondoesstuuffz/localrab">View the code</a></div>
+</div>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/jet.png"><img src="img/jet.gif" width="547" height="460" alt="Animated map of jet stream winds across the United States, with a box marking the forecast area in North Texas"></picture><figcaption>The jet stream loop, with the forecast area boxed.</figcaption></figure>
+</div>
+</header>
+
+<div class="warn"><div class="in"><p><b>Extremely experimental, and not an official forecast.</b> This is a hobby project, and AI (Anthropic's Claude) wrote much of the code and text. Never use it for decisions about safety, property or travel. Use the <a href="https://www.weather.gov/">National Weather Service</a>.</p></div></div>
+
+<section id="maps" style="border:0"><div class="in">
+<h2>Up to 25 loops, plus maps and bulletins, four times a day</h2>
+<p>Each run looks up to 36 hours ahead. Loops worth a look are flagged, so you don't have to open them all.</p>
+<div class="three">
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/combo.png"><img loading="lazy" src="img/combo.gif" width="545" height="517" alt="Animated map of clouds and precipitation type over North Texas"></picture><figcaption>Clouds and precipitation type</figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/gust.png"><img loading="lazy" src="img/gust.gif" width="526" height="527" alt="Animated map of peak wind gusts over North Texas"></picture><figcaption>Wind gusts</figcaption></figure>
+<figure><picture><source media="(prefers-reduced-motion:reduce)" srcset="img/cloud.png"><img loading="lazy" src="img/cloud.gif" width="649" height="526" alt="Animated map of cloud cover over North Texas"></picture><figcaption>Cloud cover</figcaption></figure>
+</div>
+<p class="mu" style="margin:20px 0 0;font-size:15px">All loops on this page are from one LocalRAB test run for the starter North Texas area on December 26, 2026, using a black theme. It was a quiet weather day. They are samples, not a current forecast.</p>
+<dl>
+<div><dt>Winter</dt><dd>Snow, sleet and ice totals, chance of freezing rain, wind chill, and road ice.</dd></div>
+<div><dt>Storms</dt><dd>Simulated radar, storm energy, hail, rotating storms, lightning, and storm paths.</dd></div>
+<div><dt>Everyday weather</dt><dd>Rain totals, temperature, gusts, clouds, fog, heat index, and smoke.</dd></div>
+<div><dt>Town bulletins</dt><dd>An hour-by-hour text forecast for each town you list, and a data file for your own programs.</dd></div>
+</dl>
+</div></section>
+
+<section id="how"><div class="in">
+<h2>Several forecasts are more useful than one</h2>
+<p>LocalRAB doesn't run a weather model. It collects forecasts NOAA has already made, usually five, and checks how well they agree. Forecasters call the group an ensemble, and each forecast in it a member.</p>
+<p>Try it: choose which members have precipitation for one town and hour, and how likely each one thinks snow is.</p>
+<div class="lab">
+<div id="mem"></div>
+<div aria-live="polite">
+<div class="r"><div><span>Chance of precipitation</span><b id="a"></b></div><div class="bar"><i id="ab"></i></div></div>
+<div class="r"><div><span>Snow, if anything falls</span><b id="b"></b></div><div class="bar"><i id="bb" class="s"></i></div></div>
+<div class="r"><div><span>Snow in that hour, overall</span><b id="c"></b></div><div class="bar"><i id="cb" class="s"></i></div></div>
+<p class="mu" id="say"></p><button id="reset" type="button">Reset example</button>
+</div></div>
+<p class="mu" style="font-size:15px;margin-top:18px">Made-up numbers. HRRR, RRFS and RAP are NOAA weather models.</p>
+<ol>
+<li><h3>Download</h3>Gets the newest NOAA runs, and only the parts it needs.</li>
+<li><h3>Line up</h3>Puts every forecast on the same grid, with a point about every 2 miles.</li>
+<li><h3>Correct and combine</h3>Works out precipitation type, adjusts temperature, then turns the members into averages and chances.</li>
+<li><h3>Draw and check</h3>Makes the maps, then scores past forecasts against airport weather reports.</li>
+</ol>
+</div></section>
+
+<section><div class="in">
+<h2>Rain, snow, sleet or freezing rain?</h2>
+<p>It depends on the whole column of air, not just the temperature at the ground. LocalRAB looks at the ground and three heights above it. A small trained model then gives a chance for each type.</p>
+<div class="types">
+<div style="background:var(--snow)"><b>Snow</b>Cold all the way down.</div>
+<div style="background:var(--sleet)"><b>Sleet</b>Melts in a warm layer, then refreezes in deep cold air.</div>
+<div style="background:var(--ice)"><b>Freezing rain</b>Melts, then freezes when it touches the ground.</div>
+<div style="background:#66c06a"><b>Rain</b>Warm near the ground.</div>
+</div>
+</div></section>
+
+<section id="limits"><div class="in two">
+<div><h2>What it's bad at</h2><p>Knowing where a forecast is weak matters as much as the forecast itself.</p></div>
+<ul style="margin-top:0">
+<li><b>Places far from Texas, Oklahoma, Arkansas and Louisiana.</b> Its trained parts learned from those four states and haven't been checked against real weather elsewhere.</li>
+<li><b>High ground.</b> In places like Denver or Salt Lake City, the precipitation-type product will be wrong.</li>
+<li><b>Sleet, and some freezing rain.</b> Three heights are too few to see thin warm or cold layers.</li>
+<li><b>Exact storm locations.</b> It can suggest storms in the area, not which street gets one.</li>
+<li><b>Later hours.</b> Fewer members reach that far, so chances rest on fewer opinions.</li>
+</ul>
+</div></section>
+
+<section id="start"><div class="in">
+<h2>Get started</h2>
+<div class="two">
+<div>
+<p>You need Linux or macOS (or WSL on Windows), Python 3.9 to 3.13, and about 1.5 GB of disk space.</p>
+<pre tabindex="0"><code>git clone https://github.com/Casondoesstuuffz/localrab.git
+cd localrab
+# set your area and towns in localrab.toml
+./setup.sh
+./localrab.sh</code></pre>
+<p>Then open <code>output/latest/index.html</code> in a browser. A full run takes about 5 to 20 minutes. The <a href="https://github.com/Casondoesstuuffz/localrab#quick-start-5-steps">quick start</a> has every step.</p>
+</div>
+<div>
+<h3>Or ask an AI agent to install it</h3>
+<p>The README has a ready-to-paste prompt for Claude Code, Codex or another agent. Fill in your area and towns, and it sets LocalRAB up around them.</p>
+<p><a href="https://github.com/Casondoesstuuffz/localrab#quick-start-5-steps">Get the install prompt</a></p>
+<h3 style="margin-top:28px">Make it look like yours</h3>
+<p>Change the name, logo, colors and fonts in one file, <code>theme.py</code>. The <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/docs/CUSTOMIZE.md">customizing guide</a> also covers Discord alerts, new loops and retraining the models.</p>
+</div>
+</div>
+</div></section>
+
+<section><div class="in two">
+<div><h2>Put the maps on your website</h2>
+<p>You can show LocalRAB's maps, loops and bulletins on your own site, in your own colors. You must credit CasonCWX with a link to the repository somewhere on that page.</p></div>
+<div><pre tabindex="0"><code>&lt;p&gt;Forecast graphics made with
+&lt;a href="https://github.com/Casondoesstuuffz/localrab"&gt;LocalRAB&lt;/a&gt;
+by CasonCWX&lt;/p&gt;</code></pre>
+<p class="mu">Please also say that the maps are experimental and not an official forecast.</p></div>
+</div></section>
+
+<footer><div class="in">
+<p><a href="https://github.com/Casondoesstuuffz/localrab/blob/main/docs/HOW-IT-WORKS.md">How it works, in depth</a> · <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/DISCLAIMER.md">Disclaimer</a> · <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/THIRD_PARTY.md">Data sources and credits</a> · <a href="https://github.com/Casondoesstuuffz/localrab/blob/main/LICENSE">MIT license</a> · <a href="https://github.com/Casondoesstuuffz/localrab/issues">Report a problem</a></p>
+<p>Model data: NOAA/NCEP. Boundaries: US Census Bureau. LocalRAB is not affiliated with or endorsed by NOAA or the National Weather Service.</p>
+<p>LocalRAB by CasonCWX. It grew out of NTRAB, a private setup for North Texas.</p>
+</div></footer>
+<script>
+{
+const start=[["Newest HRRR",1,90],["Cycle's HRRR",1,80],["Older HRRR",1,40],["RRFS",0,60],["RAP",0,30]],$=i=>document.getElementById(i);
+$("mem").innerHTML=start.map((m,i)=>`<div class="m"><label for="w${i}"><input type="checkbox" id="w${i}">${m[0]}</label><input type="range" id="s${i}" min="0" max="100" step="5" aria-label="${m[0]}: chance of snow"><output id="o${i}"></output></div>`).join("");
+const draw=()=>{
+  let n=0,t=0;
+  start.forEach((m,i)=>{const w=$("w"+i).checked,s=+$("s"+i).value;$("s"+i).disabled=!w;$("o"+i).textContent=w?s+"%":"dry";$("s"+i).closest(".m").classList.toggle("off",!w);if(w){n++;t+=s}});
+  const p=n/5*100,q=n?t/n:0,c=p*q/100,r=Math.round;
+  $("a").textContent=r(p)+"%";$("b").textContent=n?r(q)+"%":"n/a";$("c").textContent=r(c)+"%";
+  $("ab").style.width=p+"%";$("bb").style.width=q+"%";$("cb").style.width=c+"%";
+  $("say").textContent=n?`${n} of 5 members ${n==1?"has":"have"} precipitation. ${r(p)}% × ${r(q)}% = ${r(c)}%.`:"All five members are dry.";
+};
+const reset=()=>{start.forEach((m,i)=>{$("w"+i).checked=!!m[1];$("s"+i).value=m[2]});draw()};
+$("mem").addEventListener("input",draw);$("reset").addEventListener("click",reset);reset();
+}
+</script>
+</body>
+</html>
