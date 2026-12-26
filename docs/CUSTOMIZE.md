@@ -82,7 +82,7 @@ https://docs.openclaw.ai/tools/skills for the current skill format.
 
 ## Your own website and theme
 
-You can show the maps, loops and bulletins on your own site with your own name, logo and colors. **You must credit @CasonWX
+You can show the maps, loops and bulletins on your own site with your own name, logo and colors. **You must credit CasonCWX
 with a link to the LocalRAB repository somewhere on the page**; see
 [Using the outputs on your website](../README.md#using-the-outputs-on-your-website).
 
@@ -131,7 +131,7 @@ Build a web page that shows my newest LocalRAB forecast.
 
 Read README.md, THIRD_PARTY.md, theme.py and loops.json first. Set the colors of the maps in theme.py. Keep the page separate from LocalRAB's own files and don't edit
 anything inside output/. Show the time of the forecast, and say so clearly if it is more than 8 hours old.
-The page must show a visible credit to @CasonWX with a working link to https://github.com/Casondoesstuuffz/localrab,
+The page must show a visible credit to CasonCWX with a working link to https://github.com/Casondoesstuuffz/localrab,
 the data credits from THIRD_PARTY.md, and a note that this is experimental and not an official forecast.
 Show me your plan first, and don't upload or publish anything until I say OK.
 ```

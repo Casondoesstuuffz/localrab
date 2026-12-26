@@ -157,10 +157,10 @@ You can put LocalRAB's outputs (maps, loops, bulletins and data files) on your o
 and theme. The site name, logo, colors and a dark style are settings in one file, [`theme.py`](theme.py): see
 [Your own website and theme](docs/CUSTOMIZE.md#your-own-website-and-theme).
 
-**You must credit @CasonWX, with a link to this repository, somewhere on the page that shows them.** For example:
+**You must credit CasonCWX, with a link to this repository, somewhere on the page that shows them.** For example:
 
 ```html
-<p>Forecast graphics made with <a href="https://github.com/Casondoesstuuffz/localrab">LocalRAB</a> by @CasonWX</p>
+<p>Forecast graphics made with <a href="https://github.com/Casondoesstuuffz/localrab">LocalRAB</a> by CasonCWX</p>
 ```
 
 - You can style the credit to match your site, as long as people can see it and the link works.
@@ -253,5 +253,5 @@ The trained models ([`model/`](model)) were fitted to IEM ASOS/RAOB archives and
 
 ## License
 
-Code and trained models: MIT (see [`LICENSE`](LICENSE)). Outputs shown on a website: credit @CasonWX with a link to this repository, see
+Code and trained models: MIT (see [`LICENSE`](LICENSE)). Outputs shown on a website: credit CasonCWX with a link to this repository, see
 [Using the outputs on your website](#using-the-outputs-on-your-website). Data and Python packages keep their own terms: see [THIRD_PARTY.md](THIRD_PARTY.md).
